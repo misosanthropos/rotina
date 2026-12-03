@@ -567,10 +567,16 @@ function blocks(d){
   const dow=d.getDay(),r=modeOf(d)==='rua',tr=day(d),s=study(d);
   const trB=(a,b)=>tr.t==='d'||tr.t==='e'?B('treino',a,b,'Sem treino',tr.x,'info',false):B('treino',a,b,'Treino · '+TY[tr.t][0],tr.x,'train');
   if(K(d)==='2027-02-28')return[B('leitura',480,540,'Café e leitura','Leve, sem matéria nova','read'),B('prova',780,1080,'Prova escrita PMESP','Boa prova','exam')];
-  if(dow===0)return[B('leitura',540,600,'Café e leitura','10 páginas ou 20 min','read'),B('rev',600,690,'Revisão da semana','Caderno de erros e aba Semana','rev'),B('x',780,1380,'Namorada','','info',false)];
+  if(dow===0)return[B('leitura',540,600,'Café e leitura','Acordar sem despertador','read'),B('rev',600,690,'Revisão da semana','Caderno de erros e aba Semana','rev'),B('alm',690,780,'Almoço e se arrumar','','info',false),B('x',780,1350,'Namorada','Volta 22–23h','info',false),B('dormir',1410,1440,'Dormir','Segunda começa às 5:30','info',false)];
   if(dow===6){const ss=satSim(d),red=/redação/.test(ss),sim=!/Revisão/.test(ss);
-    return[B('leitura',480,540,'Café e leitura','','read'),B('sim',540,720,ss.replace(' + redação',''),sim?'Cronometrado como na prova':'Sem simulado','study'),B('corr',720,red?840:780,red?'Correção + redação':'Correção','Erros vão para o caderno','study'),trB(red?870:810,red?930:870),B('x',960,1440,'Namorada','','info',false)]}
-  return[B('cafe',330,350,'Preparar o café','','info',false),B('leitura',350,370,'Leitura com o café','10 páginas ou 20 min','read'),B('e1',370,r?450:495,'Estudo 1',s.m,'study'),B('trab',540,1080,'Trabalho',r?'No cliente, saída 8:00':'Escritório, saída 8:50','info',false),B('auvp',720,750,'AUVP no almoço','30 min de aula','auvp'),trB(r?1155:1110,r?1215:1185),B('e2',r?1245:1230,1320,'Estudo 2',s.n,'study'),B('livre',1320,1410,'Tempo livre','','info',false),B('dormir',1410,1440,'Dormir','6h de sono','info',false)];
+    const ce=red?840:780,ts=ce+90,tE=ts+60,rest=tr.t==='d'||tr.t==='e';
+    return[B('leitura',480,540,'Café e leitura','','read'),B('sim',540,720,ss.replace(' + redação',''),sim?'Cronometrado como na prova':'Sem simulado','study'),B('corr',720,ce,red?'Correção + redação':'Correção','Erros vão para o caderno','study'),B('alm',ce,rest?ce+60:ts,rest?'Almoço':'Almoço e descanso',rest?'':'Treino só 1h30 depois de começar a comer','info',false),...(rest?[B('x',ce+60,1440,'Namorada','','info',false)]:[trB(ts,tE),B('banho',tE,tE+30,'Banho e se arrumar','','info',false),B('x',tE+30,1440,'Namorada','','info',false)])]}
+  return[B('cafe',330,350,'Acordar e preparar o café','','info',false),B('leitura',350,370,'Leitura com o café','10 páginas ou 20 min','read'),B('e1',370,r?450:495,'Estudo 1',s.m,'study'),
+    B('prep',r?450:495,r?480:530,'Banho, se arrumar e sair',r?'Sai 8:00 para o cliente':'Sai 8:50, 5 min de moto','info',false),...(r?[B('traj',480,540,'Trajeto até o cliente','Tempo varia','info',false)]:[]),
+    B('trab',540,1080,'Trabalho',r?'No cliente até 18:00':'Escritório até 18:00','info',false),B('auvp',720,780,'Almoço + AUVP','30 min comendo, 30 min de aula','auvp'),
+    B('volta',1080,r?1155:1110,'Volta, trocar de roupa, academia',r?'Trajeto do cliente varia':'5 min até em casa, 5 até a academia','info',false),
+    trB(r?1155:1110,r?1215:1185),B('janta',r?1215:1185,r?1245:1230,'Banho e jantar','','info',false),
+    B('e2',r?1245:1230,1320,'Estudo 2',s.n,'study'),B('livre',1320,1410,'Tempo livre','Celular longe a partir das 23:15','info',false),B('dormir',1410,1440,'Dormir','6h de sono','info',false)];
 }
 const checkable=d=>blocks(d).filter(b=>b.check);
 function doneCount(d){const r=peek(d),c=checkable(d);return{n:c.filter(b=>r.done&&r.done[b.id]).length,t:c.length}}
