@@ -129,8 +129,9 @@ label{display:block;font-size:13px;color:var(--ink-2);margin:12px 0 4px}
 .tile .mbar{height:6px;border-radius:3px;background:rgba(127,127,127,.2);margin-top:8px;overflow:hidden}
 .tile .mbar i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:width .6s}
 /* bars */
-.hb{margin-top:10px}
-.hb div{display:grid;grid-template-columns:96px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.hb{margin-top:10px;display:grid;grid-template-columns:max-content minmax(40px,1fr) max-content;gap:10px 12px;align-items:center;font-size:14px}
+.hb>div{display:contents}
+.hb>div>span:first-child{white-space:nowrap}
 .hb .t{height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden;display:flex}
 .hb .t i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.7,.2,1)}
 .hb span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -193,9 +194,9 @@ td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);vertic
 th{font-size:12px;color:var(--ink-3);font-weight:600}
 tr:last-child td{border-bottom:0}
 td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.nights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
-.nights div{border-radius:12px;background:var(--surface-2);padding:8px 6px;text-align:center;font-size:12px;line-height:1.25}
-.nights div b{display:block;font-size:13px;margin-bottom:2px}
+.nights{display:grid;gap:6px;margin-top:10px}
+.nights div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;border-radius:12px;background:var(--glass);border:1px solid var(--glass-b);padding:10px 12px;font-size:14px;line-height:1.3}
+.nights div b{font-size:14px}
 .nights div.t{background:var(--study-bg);box-shadow:inset 0 0 0 2px var(--study)}
 /* sheet */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(10,15,20,.45);display:none}
@@ -622,6 +623,7 @@ const SUBJ=[...new Set(SEQ.map(s=>s[1]).filter(m=>m!=='PMESP'))];
 function seqFor(d){let r=null,i=-1;SEQ.forEach((s,j)=>{if(parse(s[0])<=d){r=s;i=j}});return r&&DD(d,parse(r[0]))<7?{s:r,i}:null}
 function per(d){return d<FEV?0:d<=PROVA?1:2}
 function night(d){
+  if(d<S)return'Preparação: montar o método';
   const p=per(d),dow=d.getDay();
   if(p===1)return'Questões PMESP';
   if(dow===2){const first=d.getDate()<=7;return first?'Português (1× por mês)':'Matemática + RL'}
@@ -629,13 +631,14 @@ function night(d){
 }
 function study(d){
   const dow=d.getDay();if(dow===0||dow===6)return null;
+  if(d<S)return{m:'Montar o método de estudo',n:'Organizar material, apps e caderno de erros'};
   const q=seqFor(d);
   let m=q?(q.s[1]==='PMESP'?q.s[2]:q.s[1]+': '+q.s[2]):(d>=S?'Direito TJSP: revisão em ciclos':'Direito TJSP: teoria + lei seca'),nt=night(d),n=/^Questões/.test(nt)?nt:nt+' (questões)';
   if(per(d)===1&&d>=D(2027,1,22))m='Revisão PMESP: caderno de erros';
   if(['2026-12-24','2026-12-25','2026-12-31','2027-01-01'].includes(K(d))){m='Folga de estudo';n='1 hora de questões'}
   return{m,n};
 }
-function satSim(d){const p=per(d);if(K(d)==='2027-02-27')return'Revisão leve PMESP';if(p===2)return Math.floor(DD(d,S)/7)%2===0?'Simulado TJSP + redação':'Simulado TJSP';if(p===1)return'Simulado PMESP';return Math.floor(DD(d,S)/7)%2===0?'Simulado PMESP':'Simulado TJSP'}
+function satSim(d){const p=per(d);if(d<S)return'Organizar material, sem simulado';if(K(d)==='2027-02-27')return'Revisão leve PMESP';if(p===2)return Math.floor(DD(d,S)/7)%2===0?'Simulado TJSP + redação':'Simulado TJSP';if(p===1)return'Simulado PMESP';return Math.floor(DD(d,S)/7)%2===0?'Simulado PMESP':'Simulado TJSP'}
 const MATS=['Direito','Português','Matemática','RL','Informática','PMESP'];
 
 /* ---------- blocos do dia ---------- */
@@ -646,7 +649,8 @@ function blocks(d){
   const dow=d.getDay(),r=modeOf(d)==='rua',tr=day(d),s=study(d);
   const trB=(a,b)=>tr.t==='d'||tr.t==='e'?B('treino',a,b,'Sem treino',tr.x,'info',false):B('treino',a,b,'Treino · '+TY[tr.t][0],tr.x,'train');
   if(K(d)==='2027-02-28')return[B('leitura',480,540,'Café e leitura','Leve, sem matéria nova','read'),B('prova',780,1080,'Prova escrita PMESP','Boa prova','exam')];
-  if(dow===0)return[B('leitura',540,600,'Café e leitura','Acordar sem despertador','read'),B('rev',600,690,'Revisão da semana','Caderno de erros e aba Semana','rev'),B('alm',690,780,'Almoço e se arrumar','','info',false),B('x',780,1350,'Namorada','Volta 22–23h','info',false),B('dormir',1410,1440,'Dormir','Segunda começa às 5:30','info',false)];
+  if(dow===0)return[B('leitura',540,600,'Café e leitura','Acordar sem despertador','read'),(d<S?B('rev',600,690,'Planejar a primeira semana','Plano começa amanhã','rev'):B('rev',600,690,'Revisão da semana','Caderno de erros e aba Semana','rev')),B('alm',690,780,'Almoço e se arrumar','','info',false),B('x',780,1350,'Namorada','Volta 22–23h','info',false),B('dormir',1410,1440,'Dormir','Segunda começa às 5:30','info',false)];
+  if(dow===6&&d<S)return[B('leitura',480,540,'Café e leitura','','read'),B('sim',540,720,'Organizar o método de estudo','Material, apps, caderno de erros, Anki','study'),B('x',780,1440,'Namorada','','info',false)];
   if(dow===6){const ss=satSim(d),red=/redação/.test(ss),sim=!/Revisão/.test(ss);
     const ce=red?840:780,ts=ce+90,tE=ts+60,rest=tr.t==='d'||tr.t==='e';
     return[B('leitura',480,540,'Café e leitura','','read'),B('sim',540,720,ss.replace(' + redação',''),sim?'Cronometrado como na prova':'Sem simulado','study'),B('corr',720,ce,red?'Correção + redação':'Correção','Erros vão para o caderno','study'),B('alm',ce,rest?ce+60:ts,rest?'Almoço':'Almoço e descanso',rest?'':'Treino só 1h30 depois de começar a comer','info',false),...(rest?[B('x',ce+60,1440,'Namorada','','info',false)]:[trB(ts,tE),B('banho',tE,tE+30,'Banho e se arrumar','','info',false),B('x',tE+30,1440,'Namorada','','info',false)])]}
@@ -769,7 +773,7 @@ function renderEstudos(){
   $('eChips').innerHTML='<span class="chip"><b>'+r+'</b> revisadas</span>';
   $('eBars').innerHTML=SUBJ.map(m=>{const it=items.filter(x=>x.s[1]===m),a=it.filter(x=>(st.seq[x.i]||0)===1).length,b=it.filter(x=>(st.seq[x.i]||0)===2).length;return'<div><span>'+esc(m)+'</span><span class="t"><i style="width:'+pct(b,it.length)+'%;background:'+MCOL[m]+'"></i><i style="width:'+pct(a,it.length)+'%;background:'+MCOL[m]+';opacity:.4"></i></span><span>'+(a+b)+'/'+it.length+'</span></div>'}).join('');
   const mon=monday(today);
-  $('eNights').innerHTML=[0,1,2,3,4].map(i=>{const d=add(mon,i);return'<div class="'+(K(d)===K(today)?'t':'')+'"><b>'+['Seg','Ter','Qua','Qui','Sex'][i]+'</b>'+esc(night(d))+'</div>'}).join('');
+  $('eNights').innerHTML=[0,1,2,3,4].map(i=>{const d=add(mon,i);return'<div class="'+(K(d)===K(today)?'t':'')+'"><b>'+['Seg','Ter','Qua','Qui','Sex'][i]+'</b><span>'+esc(night(d))+'</span></div>'}).join('');
   $('eSat').textContent='Sábado '+short(add(mon,5))+': '+satSim(add(mon,5))+'.';
   const cw=seqFor(today)||(today<S?{i:0}:null);
   const groups=[];SEQ.forEach((s,i)=>{if(s[1]==='PMESP')return;let g=groups.find(g=>g.m===s[1]);if(!g)groups.push(g={m:s[1],it:[]});g.it.push(i)});
