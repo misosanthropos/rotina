@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rotina, treino e estudos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caderno de treino pessoal, direto, em segunda pessoa.
+   IDEA: a ficha de treino presa na parede da academia, somada à agenda de estudo.
+   PICTURE: o "hoje" no topo, com horários pendurados, e o calendário de fases.
+   COLOUR and TYPE: as cores do plano antigo (verde corrida, roxo força, laranja TAF); Archivo condensada.
+   LAYOUT: uma coluna estreita para o celular, abas por assunto. */
+:root{
+  --bg:#F2F3EF;--surface:#FFFFFF;--surface-2:#E7EAE3;--ink:#15202B;--ink-2:#4E5A63;--ink-3:#808A91;--line:#D5D9D1;
+  --run:#0F7C66;--run-bg:#DDF1EA;--lift:#5546C2;--lift-bg:#E9E6FC;--taf:#C9481A;--taf-bg:#FBE4D8;
+  --accent:#1E3A5F;--accent-ink:#FFFFFF;--glow:rgba(30,58,95,.32);--warn-bg:#FFF2D2;--warn-ink:#5E4300;
+  --ok-bg:#DDF1EA;--ok-ink:#0B5D4C;--danger:#B42318;--exam-bg:#DCE6F3;
+  color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1419;--surface:#161E25;--surface-2:#222C35;--ink:#E9EDF0;--ink-2:#AAB4BB;--ink-3:#7D888F;--line:#2C3842;
+    --run:#4FD1AE;--run-bg:#113A31;--lift:#A99EF7;--lift-bg:#2B2659;--taf:#FF8A50;--taf-bg:#4A2414;
+    --accent:#8DB4E8;--accent-ink:#0E1419;--glow:rgba(141,180,232,.32);--warn-bg:#3A2E10;--warn-ink:#F3D58A;
+    --ok-bg:#113A31;--ok-ink:#7FE3C4;--danger:#FF8A80;--exam-bg:#1D2E44;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1419;--surface:#161E25;--surface-2:#222C35;--ink:#E9EDF0;--ink-2:#AAB4BB;--ink-3:#7D888F;--line:#2C3842;
+  --run:#4FD1AE;--run-bg:#113A31;--lift:#A99EF7;--lift-bg:#2B2659;--taf:#FF8A50;--taf-bg:#4A2414;
+  --accent:#8DB4E8;--accent-ink:#0E1419;--glow:rgba(141,180,232,.32);--warn-bg:#3A2E10;--warn-ink:#F3D58A;
+  --ok-bg:#113A31;--ok-ink:#7FE3C4;--danger:#FF8A80;--exam-bg:#1D2E44;color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{max-width:600px;margin:0 auto;padding:20px 16px 56px}
+h1,h2,h3{margin:0;font-stretch:78%;letter-spacing:-.005em}
+h1{font-size:32px;font-weight:760;line-height:1.05}
+h2{font-size:21px;font-weight:700;line-height:1.15}
+h3{font-size:16px;font-weight:700}
+p{margin:8px 0 0}
+section{margin-top:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.muted{color:var(--ink-2)}
+.fine{color:var(--ink-3);font-size:13px;margin:10px 0 0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:12px 0 10px;margin-top:12px;scrollbar-width:none}
+.tabs a{flex:none;text-decoration:none;color:var(--ink-2);font-weight:600;font-size:15px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);min-height:40px}
+.tabs a[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+[data-view]{display:none}[data-view].on{display:block}
+.hero .when{font-size:14px;color:var(--ink-2);margin:0}
+.hero .big{font-size:30px;font-stretch:68%;font-weight:780;line-height:1.06;margin:6px 0 0;text-wrap:balance}
+.count{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.count div{display:flex;align-items:baseline;gap:8px}
+.count b{font-size:30px;font-stretch:70%;font-weight:780;line-height:1;font-variant-numeric:tabular-nums}
+.count span{color:var(--ink-2);font-size:14px}
+.sched{list-style:none;margin:12px 0 0;padding:0}
+.sched li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.sched li:first-child{border-top:0}
+.sched time{font-weight:700;font-variant-numeric:tabular-nums;font-stretch:80%;font-size:17px;white-space:nowrap}
+.sched b{font-weight:650}
+.sched small{display:block;color:var(--ink-2);font-size:14px;margin-top:2px}
+.sched li.hl{background:linear-gradient(90deg,var(--surface-2),transparent);border-radius:10px;padding-inline:8px;margin-inline:-8px}
+.seg2{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:3px;margin-top:12px}
+.seg2 button{border:0;background:transparent;border-radius:9px;padding:8px 14px;font-weight:600;font-size:14px;min-height:40px}
+.seg2 button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+.tag.run{background:var(--run-bg);color:var(--run)}.tag.lift{background:var(--lift-bg);color:var(--lift)}
+.tag.rest{background:var(--surface-2);color:var(--ink-2)}.tag.taf{background:var(--taf-bg);color:var(--taf)}
+.tag.exam{background:var(--exam-bg);color:var(--accent)}
+.x{font-size:18px;margin:10px 0 0;line-height:1.4}
+.n{font-size:14px;color:var(--ink-2);margin:6px 0 0}
+.ph{font-size:14px;color:var(--ink-2);margin:2px 0 10px}
+.note{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;background:var(--warn-bg);color:var(--warn-ink)}
+.note.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.lane{display:flex;gap:3px;height:12px;margin:16px 0 6px}
+.lane div{position:relative;height:100%;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.lane div.pol{background:var(--taf-bg)}
+.lane i{position:absolute;inset:0 auto 0 0;background:var(--accent);transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.lanelabels{display:flex;gap:3px;font-size:12px;color:var(--ink-3)}
+.lanelabels span{white-space:nowrap;overflow:hidden}
+.calnav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.calnav h2{flex:1;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:18px;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{font-size:12px;color:var(--ink-3);text-align:center;padding:2px 0 6px}
+.cell{height:52px;border:0;border-radius:10px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:15px;font-variant-numeric:tabular-nums;padding:0}
+.cell:hover{background:var(--surface-2)}
+.cell .bar{width:18px;height:4px;border-radius:2px;background:transparent}
+.cell.run .bar{background:var(--run)}.cell.lift .bar{background:var(--lift)}
+.cell.taf{color:var(--taf);font-weight:700}.cell.taf .bar{background:var(--taf);width:24px}
+.cell.exam{color:var(--accent);font-weight:700}.cell.exam .bar{background:var(--accent);width:24px}
+.cell.today{box-shadow:inset 0 0 0 1.5px var(--ink-3)}
+.cell[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.cell.off{opacity:.35;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--ink-2)}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.detail{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.detail.swap{animation:swap .25s ease-out}
+@keyframes swap{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.row>input{flex:1 1 70px}
+input,textarea{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;font-size:16px;font-variant-numeric:tabular-nums}
+textarea{height:auto;min-height:64px;padding:10px 12px;resize:vertical}
+label{display:block;font-size:14px;color:var(--ink-2);margin-top:12px}
+.unit{color:var(--ink-3);font-size:14px;white-space:nowrap}
+.btn{height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;padding:0 16px;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 6px 20px -8px var(--glow)}
+.primary:hover{background:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.err{color:var(--danger);font-size:14px;margin:6px 0 0;min-height:0}
+.test{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.test:first-of-type{border-top:0;padding-top:0;margin-top:12px}
+.goal{font-size:13px;color:var(--ink-3);margin:2px 0 0}
+.hist{list-style:none;padding:0;margin:10px 0 0}
+.hist li{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.hist .track{height:8px;border-radius:4px;background:var(--surface-2);position:relative;overflow:hidden}
+.hist .track i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--lift)}
+.hist .track.r i{background:var(--run)}
+.hist .track b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--taf)}
+.hist span{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.hist button{border:0;background:none;color:var(--ink-3);font-size:18px;width:32px;height:32px;border-radius:8px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--ink-3);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.goal2{background:var(--bg);border-radius:12px;padding:12px}
+.goal2 p{margin:0;font-size:13px;color:var(--ink-2)}
+.goal2 b{display:block;font-size:20px;font-stretch:72%;font-weight:760;margin-top:2px}
+.goal2 small{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
+.split{display:flex;height:28px;border-radius:8px;overflow:hidden;margin-top:12px;font-size:13px;font-weight:600}
+.split div{display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden}
+.split .a{background:var(--lift);color:#fff}.split .b{background:var(--run);color:#fff}
+ol.steps,ul.plain{margin:10px 0 0;padding-left:20px}
+ol.steps li,ul.plain li{margin-top:6px}
+.phases{margin-top:10px}
+.phases div{padding:10px 12px;border-radius:12px;margin-top:6px;background:var(--bg)}
+.phases div.cur{background:var(--exam-bg);outline:1.5px solid var(--accent)}
+.phases b{display:block}
+.mt td input{height:40px;padding:0 8px;text-align:right}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev:first-child{border-top:0}
+.rev header{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.pct{font-weight:700;font-variant-numeric:tabular-nums}
+.worst{color:var(--taf);font-weight:700}
+@media (max-width:600px){.hist li{grid-template-columns:46px minmax(0,1fr) auto auto}}
+@media (prefers-reduced-motion: reduce){.detail.swap{animation:none}.lane i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Rotina, treino e estudos</h1>
+    <p class="muted" style="font-size:15px">PMESP em 28/02 · TAF depois · TJSP Escrevente na sequência</p>
+  </header>
+
+  <nav class="tabs" aria-label="Seções">
+    <a href="#hoje">Hoje</a><a href="#treino">Treino</a><a href="#estudos">Estudos</a><a href="#domingo">Domingo</a><a href="#rotina">Rotina</a>
+  </nav>
+
+  <!-- HOJE -->
+  <div data-view="hoje">
+    <section class="card hero">
+      <p class="when" id="hWhen"></p>
+      <p class="big" id="hBig"></p>
+      <div class="seg2" role="group" aria-label="Tipo de dia" id="hMode">
+        <button data-m="esc">Escritório</button><button data-m="rua">Rua (sai 8h)</button>
+      </div>
+      <ul class="sched" id="hSched"></ul>
+      <div class="count" id="hCount"></div>
+    </section>
+    <section class="card">
+      <h2>Treino de hoje</h2>
+      <div id="hTrain"></div>
+    </section>
+    <section class="card" id="hWeek" hidden>
+      <h2>Combinado no domingo</h2>
+      <div id="hWeekBody"></div>
+    </section>
+  </div>
+
+  <!-- TREINO -->
+  <div data-view="treino">
+    <section class="card">
+      <h2>Fases até o TAF</h2>
+      <p class="ph" id="tPhase" style="margin-top:6px"></p>
+      <div class="lane" id="lane" aria-hidden="true"></div>
+      <div class="lanelabels" id="laneLabels" aria-hidden="true"></div>
+      <label for="tafIn">Data do TAF (quando sair a convocação)</label>
+      <div class="row" style="margin-top:6px">
+        <input type="date" id="tafIn" min="2027-03-01" max="2027-12-31">
+        <button class="btn primary" id="tafSave">Salvar</button>
+      </div>
+      <p class="err" id="tafErr" role="alert"></p>
+      <p class="fine" id="tafHint">A convocação costuma sair uns 45 dias depois da prova, por volta de meados de abril. Com a data salva, os últimos 7 dias viram polimento automaticamente.</p>
+    </section>
+
+    <section class="card">
+      <div class="calnav">
+        <button class="icon" id="prevBtn" aria-label="Mês anterior">&#8249;</button>
+        <h2 id="monthLabel"></h2>
+        <button class="btn" id="todayBtn" style="height:44px;padding:0 12px">Hoje</button>
+        <button class="icon" id="nextBtn" aria-label="Próximo mês">&#8250;</button>
+      </div>
+      <div class="grid"><div class="wd">Seg</div><div class="wd">Ter</div><div class="wd">Qua</div><div class="wd">Qui</div><div class="wd">Sex</div><div class="wd">Sáb</div><div class="wd">Dom</div></div>
+      <div class="grid" id="grid"></div>
+      <div class="legend">
+        <span><i style="background:var(--run)"></i>Corrida</span>
+        <span><i style="background:var(--lift)"></i>Musculação e abdominal</span>
+        <span><i style="background:var(--accent)"></i>Prova escrita</span>
+        <span><i style="background:var(--taf)"></i>TAF</span>
+      </div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2>Regra da dor</h2>
+      <p class="muted" style="font-size:15px">Nota de 0 a 10, durante e depois do treino.</p>
+      <table class="stack">
+        <thead><tr><th>Dor</th><th>O que fazer</th></tr></thead>
+        <tbody>
+          <tr><td><b>0–3</b>, some até o dia seguinte</td><td>Normal, siga o plano</td></tr>
+          <tr><td><b>4+</b>, ou piora correndo</td><td>Pare a corrida e termine na bicicleta ou no elíptico</td></tr>
+          <tr><td>Dói na <b>manhã seguinte</b></td><td>Sem corrida nesse dia, só treino sem impacto</td></tr>
+          <tr><td>Mais de <b>1 semana</b></td><td>Fisioterapeuta ou ortopedista antes de voltar</td></tr>
+        </tbody>
+      </table>
+      <h3 style="margin-top:16px">Prevenção: 10 min antes de toda corrida</h3>
+      <ul class="plain">
+        <li><b>Panturrilha no degrau</b> 3×15, descendo em 3 segundos</li>
+        <li><b>Tibial:</b> costas na parede, calcanhares à frente, levantar a ponta dos pés 3×20</li>
+        <li><b>Ponte de glúteo</b> 3×15</li>
+        <li><b>Abdução de quadril</b> com elástico 3×15 por lado</li>
+      </ul>
+      <p class="fine">Esteira com 1% de inclinação nas fases 1 e 2: é mais gentil com a canela que o asfalto.</p>
+    </section>
+
+    <section class="card">
+      <h2>Testes</h2>
+      <p class="muted" style="font-size:15px">Cada resultado fica no histórico. Me mande os números no chat para reajustar as velocidades.</p>
+      <div class="test">
+        <h3>Abdominal remador, 1 minuto</h3>
+        <p class="goal">Todo sábado · mínimo 36 · meta 42 · ponto de partida: 26</p>
+        <div class="row">
+          <input type="number" id="abIn" min="0" max="120" inputmode="numeric" placeholder="0" aria-label="Repetições em 1 minuto">
+          <span class="unit">reps</span>
+          <button class="btn primary" id="abSave">Salvar</button>
+        </div>
+        <p class="err" id="abErr" role="alert"></p>
+        <div id="abOut"></div>
+      </div>
+      <div class="test">
+        <h3>2.400 m</h3>
+        <p class="goal">09/01 e 06/03 · limite 13'00" · meta 12'00"</p>
+        <div class="row">
+          <input type="number" id="rmIn" min="5" max="30" inputmode="numeric" placeholder="13" aria-label="Minutos">
+          <span class="unit">min</span>
+          <input type="number" id="rsIn" min="0" max="59" inputmode="numeric" placeholder="20" aria-label="Segundos">
+          <span class="unit">s</span>
+          <button class="btn primary" id="rSave">Salvar</button>
+        </div>
+        <p class="err" id="rErr" role="alert"></p>
+        <div id="rOut"></div>
+      </div>
+      <p class="fine">Os resultados ficam salvos só neste aparelho e neste navegador.</p>
+    </section>
+
+    <section class="card">
+      <h2>Musculação</h2>
+      <table class="stack">
+        <thead><tr><th>Dia</th><th>Exercícios</th></tr></thead>
+        <tbody>
+          <tr><td><b>Seg</b> superiores</td><td>Supino 3×8–10 · remada 3×10 · desenvolvimento 3×10 · barra 3× quase no máximo · tríceps e bíceps 2×12</td></tr>
+          <tr><td><b>Qua</b> inferiores</td><td>Agachamento 3×8 · stiff 3×10 · afundo 2×10 · panturrilha 3×15 · sempre com 2 repetições de reserva</td></tr>
+          <tr><td><b>Sex</b> corpo todo</td><td>Leg press 3×10 · puxada 3×10 · flexão 3× quase no máximo · remada unilateral 3×10</td></tr>
+          <tr><td><b>Seg, Qua, Sex</b> abdominal</td><td>Remador: 4 blocos de 30 s no ritmo de prova, 1 min de descanso · prancha 3×40 s · dead bug 3×10</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Nada de perna até a falha: as pernas são da corrida.</p>
+    </section>
+
+    <section class="card">
+      <h2>Velocidades na esteira</h2>
+      <table>
+        <tr><th>Treino</th><th>Ritmo</th><th class="num">Esteira</th></tr>
+        <tr><td>Corrida/caminhada e contínuo leve</td><td>6'40"–8'00"/km</td><td class="num">7,5–9,0 km/h</td></tr>
+        <tr><td>Primeiros tiros de 400 m</td><td>2'17" por volta</td><td class="num">10,5 km/h</td></tr>
+        <tr><td>400 m no ritmo do limite</td><td>2'10" por volta</td><td class="num">11,1 km/h</td></tr>
+        <tr><td>400 m acima do ritmo</td><td>2'05" por volta</td><td class="num">11,5 km/h</td></tr>
+        <tr><td>2.400 m em 13'00" (limite)</td><td>2'10" por volta</td><td class="num">11,1 km/h</td></tr>
+        <tr><td>2.400 m em 12'00" (meta)</td><td>2'00" por volta</td><td class="num">12,0 km/h</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Índices mínimos</h2>
+      <div class="goals">
+        <div class="goal2"><p>Barra fixa</p><b>3 reps</b><small>Ponto forte, só manutenção</small></div>
+        <div class="goal2"><p>Abdominal remador</p><b>36 em 1 min</b><small>Hoje em 26</small></div>
+        <div class="goal2"><p>Corrida de 50 m</p><b>até 8"25</b></div>
+        <div class="goal2"><p>Corrida de 2.400 m</p><b>até 13'00"</b><small>Prioridade do plano</small></div>
+      </div>
+      <p class="fine">Índices do concurso anterior. Confira no anexo do novo edital. Ordem no dia: barra, abdominal, 50 m e 2.400 m. Leve o atestado médico dentro do prazo exigido.</p>
+    </section>
+  </div>
+
+  <!-- ESTUDOS -->
+  <div data-view="estudos">
+    <section class="card">
+      <h2>Peso de cada concurso</h2>
+      <div class="phases" id="ePhases"></div>
+    </section>
+
+    <section class="card">
+      <h2>A semana</h2>
+      <table class="stack">
+        <thead><tr><th>Dia</th><th>Manhã (teoria)</th><th>Noite (questões)</th></tr></thead>
+        <tbody id="eWeek"></tbody>
+      </table>
+      <p class="n"><b>Sábado:</b> simulado das 9h às 12h e correção até 13h. <span id="eSat"></span></p>
+      <p class="n"><b>Domingo:</b> revisão (aba Domingo).</p>
+      <p class="fine">Português, Matemática/RL e Informática servem para as duas provas.</p>
+    </section>
+
+    <section class="card">
+      <h2>Como é a prova do TJSP</h2>
+      <p class="muted" style="font-size:15px">Edital 02/2025 de Escrevente (VUNESP): 70 questões, todas com o mesmo peso, mais redação.</p>
+      <table>
+        <tr><th>Bloco</th><th class="num">Questões</th><th>Regra</th></tr>
+        <tr><td><b>Direito</b></td><td class="num">30</td><td>Elimina abaixo de 50%</td></tr>
+        <tr><td><b>Português</b></td><td class="num">16</td><td>Elimina abaixo de 50%</td></tr>
+        <tr><td>Informática</td><td class="num">9</td><td rowspan="4">Conhecimentos Gerais: só classifica</td></tr>
+        <tr><td>Raciocínio Lógico</td><td class="num">7</td></tr>
+        <tr><td>Matemática</td><td class="num">4</td></tr>
+        <tr><td>Atualidades + Estatuto PcD</td><td class="num">4</td></tr>
+      </table>
+      <ul class="plain">
+        <li>Nota mínima de 5 no conjunto. A <b>redação</b> (dissertativo-argumentativa, manuscrita) elimina e só é corrigida para os mais bem classificados na objetiva.</li>
+        <li>Informática vale mais que o dobro de Matemática. Por isso a quinta à noite é Informática + RL.</li>
+        <li>O edital não diz quantas das 30 de Direito são de cada matéria. A ordem abaixo segue o tamanho do conteúdo.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Direito, semana a semana</h2>
+      <p class="muted" style="font-size:15px">É o tema do Estudo 1 (manhã): teoria e depois os artigos da lei seca.</p>
+      <table class="stack">
+        <thead><tr><th>Semana</th><th>Matéria</th><th>O que estudar</th></tr></thead>
+        <tbody id="eSeq"></tbody>
+      </table>
+      <p class="fine">Artigos conforme o edital 02/2025. Quando sair o novo edital, confira se mudou algum trecho e me mande. Depois da semana 24, o Estudo 1 vira revisão em ciclos e questões até a prova.</p>
+    </section>
+
+    <section class="card">
+      <h2>Regras do período</h2>
+      <ul class="plain">
+        <li><b>Até o fim de janeiro:</b> teoria de manhã e questões à noite.</li>
+        <li><b>Fevereiro:</b> o bloco da noite vira PMESP (questões e simulados). Matéria nova, só se for algo que você ainda não viu.</li>
+        <li><b>24, 25 e 31/12 e 01/01:</b> só uma hora de questões. Melhor uma versão leve do que perder o ritmo.</li>
+        <li><b>Depois de 28/02:</b> 100% TJSP.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Ferramentas</h2>
+      <ul class="plain">
+        <li><b>Lei seca:</b> o texto puro da lei, sem comentário de professor. A VUNESP copia a lei e troca um prazo, um "pode" por "deve" ou uma exceção. Depois da aula, leia os artigos e marque prazos, números e exceções.</li>
+        <li><b>Material:</b> só os artigos do edital, impressos e encadernados (site do Planalto e da Corregedoria), ou a lei seca já recortada para Escrevente. Sem vade mecum completo por enquanto.</li>
+        <li><b>Questões:</b> QConcursos ou TEC Concursos, filtrando VUNESP, cargo e assunto. Assine só um.</li>
+        <li><b>Memorização:</b> Anki. Cada erro da revisão de domingo vira um card.</li>
+        <li><b>RL:</b> Raciocínio Lógico.</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- DOMINGO -->
+  <div data-view="domingo">
+    <section class="card">
+      <h2>Revisão de domingo · 90 min</h2>
+      <p class="note ok" id="dLast" hidden></p>
+      <ol class="steps">
+        <li><b>Números da semana (10 min):</b> preencha abaixo.</li>
+        <li><b>Caderno de erros (40 min):</b> refaça sem olhar a resposta. Uma linha com a regra certa por erro. Marque o motivo: não sabia, confundi ou falta de atenção.</li>
+        <li><b>Revisão espaçada (20 min):</b> resumos ou Anki de 7 e de 30 dias atrás. O que não lembrar volta para a semana.</li>
+        <li><b>Retrospectiva (10 min):</b> o que funcionou, onde quebrou, um ajuste só.</li>
+        <li><b>Planejar (10 min):</b> dias de rua, matéria de cada bloco, meta mínima.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Números da semana</h2>
+      <label for="dDate">Domingo da revisão</label>
+      <input type="date" id="dDate">
+      <table class="mt">
+        <thead><tr><th>Matéria</th><th class="num">Feitas</th><th class="num">Acertos</th><th class="num">%</th></tr></thead>
+        <tbody id="dMat"></tbody>
+      </table>
+      <div class="res" id="dRes"></div>
+      <div class="goals">
+        <div><label for="dH">Horas de estudo (meta 20)</label><input type="number" id="dH" min="0" max="80" step="0.5" inputmode="decimal"></div>
+        <div><label for="dT">Treinos (de 6)</label><input type="number" id="dT" min="0" max="7" inputmode="numeric"></div>
+        <div><label for="dP">Páginas lidas</label><input type="number" id="dP" min="0" max="2000" inputmode="numeric"></div>
+        <div><label for="dA">Aulas AUVP</label><input type="number" id="dA" min="0" max="50" inputmode="numeric"></div>
+      </div>
+      <label for="dOk">O que funcionou?</label><textarea id="dOk"></textarea>
+      <label for="dBad">Onde a rotina quebrou, e por quê?</label><textarea id="dBad"></textarea>
+      <label for="dAdj">Um ajuste para a próxima semana</label><input id="dAdj">
+      <label for="dMeta">Meta mínima da semana</label><input id="dMeta" placeholder="Ex.: 5 manhãs de estudo, 3 corridas, 1 livro">
+      <div class="row">
+        <button class="btn primary" id="dSave">Salvar semana</button>
+        <button class="btn" id="dCopy">Copiar resumo</button>
+      </div>
+      <p class="err" id="dErr" role="status"></p>
+      <p class="fine">Salvar de novo o mesmo domingo substitui o registro.</p>
+    </section>
+
+    <section class="card">
+      <h2>Histórico</h2>
+      <div id="dHist"></div>
+    </section>
+  </div>
+
+  <!-- ROTINA -->
+  <div data-view="rotina">
+    <section class="card">
+      <h2>Segunda a sexta</h2>
+      <div class="seg2" role="group" aria-label="Tipo de dia" id="rMode">
+        <button data-m="esc">Escritório</button><button data-m="rua">Rua (sai 8h)</button>
+      </div>
+      <ul class="sched" id="rSched"></ul>
+    </section>
+    <section class="card">
+      <h2>Sábado</h2>
+      <ul class="sched" id="rSat"></ul>
+    </section>
+    <section class="card">
+      <h2>Domingo</h2>
+      <ul class="sched" id="rSun"></ul>
+    </section>
+    <section class="card">
+      <h2>Para a rotina funcionar</h2>
+      <ul class="plain">
+        <li>Nas primeiras 2 semanas, siga cerca de 80%. Ajuste depois.</li>
+        <li>Dia ruim tem versão mínima: café com leitura e 1h de questões.</li>
+        <li>Na revisão de domingo, ajuste o plano em vez de se cobrar.</li>
+        <li>Durma às 23:30. Com 6h de sono não há margem.</li>
+        <li><b>Leitura:</b> livro ao lado da balança do café, celular longe. Termine o livro do mês antes dos outros. Se não prender em 50 páginas, troque.</li>
+        <li><b>AUVP:</b> 30 min no almoço. Ganha horário fixo depois de 28/02.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink-3)}.stack td:empty{display:none}}</style>
+<script>
+{
+const $=id=>document.getElementById(id);
+const D=(y,m,d)=>new Date(y,m,d);
+const DD=(a,b)=>Math.round((a-b)/864e5);
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const K=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const longDate=d=>d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+const short=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=(()=>{const n=new Date();return D(n.getFullYear(),n.getMonth(),n.getDate())})();
+const S=D(2026,11,7),F2=D(2027,0,4),F3=D(2027,2,1),PROVA=D(2027,1,28),FEV=D(2027,1,1),EST=D(2027,3,30);
+const LSK='plano-rotina-2027:v1';
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LSK)||'{}')||{}}catch(e){return{}}};
+const lsSet=()=>{try{localStorage.setItem(LSK,JSON.stringify(st))}catch(e){}};
+const st=lsGet();
+st.ab=Array.isArray(st.ab)?st.ab:[];st.run=Array.isArray(st.run)?st.run:[];st.rev=Array.isArray(st.rev)?st.rev:[];
+st.mode=st.mode==='rua'?'rua':'esc';st.taf=parse(st.taf)?st.taf:'';
+const tafD=()=>parse(st.taf);
+
+/* ---------- treino ---------- */
+const TY={c:['Corrida','run'],m:['Musculação e abdominal','lift'],d:['Descanso','rest'],t:['TAF','taf'],e:['Prova escrita','exam']};
+const PREV='Antes: 10 min de prevenção (panturrilha, tibial, ponte, abdução).';
+const DOR='Regra da dor: até 3 de 10 e some no dia seguinte, siga. Com 4 ou mais, troque por bicicleta ou elíptico.';
+const ABT='Depois: teste de 1 min de remador. Salve na aba Treino.';
+const AB='Remador: 4 blocos de 30 s no ritmo de prova, 1 min de descanso. Prancha 3×40 s e dead bug 3×10.';
+const LIFT={1:'Superiores: supino, remada, desenvolvimento, barra (manutenção), tríceps e bíceps',3:'Inferiores: agachamento, stiff, afundo e panturrilha, com 2 repetições de reserva',5:'Corpo todo: leg press, puxada, flexão e remada unilateral'};
+const SIM='Ordem do TAF: barra, abdominal, 50 m e 2.400 m, com pausas curtas entre as provas.';
+const RACE='Ritmo dos 2.400 m: 2\'10" por volta (11,1 km/h) passa no limite; 2\'00" por volta (12,0 km/h) fecha em 12\'00". Não largue forte.';
+const HOL={'2026-12-24':'Véspera de Natal','2026-12-25':'Natal','2026-12-31':'Véspera de Ano Novo','2027-01-01':'Ano Novo','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-04-21':'Tiradentes'};
+const F1=[['8× (1 min correndo / 2 min andando)','8× (1 min correndo / 2 min andando)'],['6× (2 min correndo / 1 min andando)','6× (3 min correndo / 1 min andando)'],['4× (4 min correndo / 1 min andando)','3× (6 min correndo / 1 min andando)'],['2× (10 min correndo / 1 min andando)','20 min contínuos']];
+const T2=[[4,'10,5'],[5,'10,5'],[5,'10,8'],[6,'10,8'],[4,'11,1'],[6,'11,1'],[7,'11,1'],[4,'11,1']];
+const Q2=[25,25,28,30,25,32,35,20],S2=[0,30,33,36,30,40,45,-1];
+const POL={7:['c','4 tiros de 400 m a 11,1 km/h, pausa de 90 s',['Começa o polimento: menos volume, mesma intensidade.']],6:['m','3 séries de 30 remadores leves + mobilidade',['Nada pesado de pernas até a prova.']],5:['c','Trote de 20 min + 3 tiros de 50 m fortes',['Os 50 m acordam a passada. Meta: até 8"25.']],4:['m','Mobilidade + 2 séries de 20 remadores',['10 min: quadril (90/90), agachamento apoiado e tornozelo na parede.']],3:['c','Trote leve de 15 min',['Último estímulo. Termine com a sensação de que sobrou.']],2:['d','Descanso',[]],1:['d','Descanso. Separe documento, atestado e roupa',['Durma cedo. Jantar normal.']],0:['t','Dia do TAF: barra, abdominal, 50 m e 2.400 m',['Leve o atestado médico.',RACE]]};
+
+function runDay(f,w,dow){
+  let x,n=[];
+  if(f===1){const r=F1[w];x=dow===6?r[1]:r[0];n=['Ritmo de conversa: 7,5–8,5 km/h, inclinação 1%.',PREV,DOR];if(dow===6)n.push(ABT)}
+  else if(f===2){const j=w-4;
+    if(dow===2){x=T2[j][0]+' tiros de 400 m a '+T2[j][1]+' km/h, pausa de 90 s andando';n=['Aqueça com 10 min de trote.',PREV];if(j===4)n.push('Semana mais leve para o corpo absorver o treino.')}
+    else if(dow===4){x='Corrida contínua de '+Q2[j]+' min a 8,0–9,0 km/h';n=[j===7?'Semana da prova: só para soltar.':'Ritmo de conversa. O objetivo é tempo correndo.',PREV]}
+    else if(S2[j]===0){x='Teste de 2.400 m';n=['Aqueça 10 min. Comece a 10,5 km/h e ajuste pela sensação.','Salve o tempo na aba Treino: ele calibra os tiros.',ABT]}
+    else if(S2[j]<0)return{t:'d',x:'Descanso: véspera da prova escrita',n:['Revisão leve, sem simulado. Durma cedo.']};
+    else{x='Contínuo de '+S2[j]+' min leve';n=[PREV,ABT]}
+  }else{const j=w-12,v=j>=4?'12,0':'11,5';
+    if(dow===2){x=j%2===0?'6 tiros de 400 m a '+v+' km/h, pausa de 90 s':'4 tiros de 800 m a 11,1 km/h, pausa de 2 min andando';n=['Aqueça com 10 min de trote.',PREV]}
+    else if(dow===4){x='30 min contínuo leve + 4 acelerações de 50 m';n=['As acelerações treinam a prova de 50 m (meta: até 8"25).',PREV]}
+    else if(j===0){x='Teste de 2.400 m';n=['Compare com o teste de 09/01 e salve na aba Treino.',ABT]}
+    else if(j%2===1){x='Simulado completo do TAF';n=[SIM,RACE,'Anote os números e salve na aba Treino.']}
+    else{x='Contínuo de 40 min leve';n=[PREV,ABT]}
+  }
+  return{t:'c',x,n};
+}
+function day(d){
+  const taf=tafD();
+  if(d<S)return{t:'d',x:'O plano começa na segunda, 7 de dezembro',n:['Até lá: separe um elástico para a prevenção e caminhe 20 min em dias alternados.'],ph:'Antes do plano'};
+  if(taf){const r=DD(taf,d);if(r<0)return{t:'d',x:'Recuperação: descanso ou caminhada leve',n:[],ph:'Depois do TAF'};
+    if(r<=7){const p=POL[r];return{t:p[0],x:p[1],n:p[2].slice(),ph:'Polimento · '+(r?r+(r>1?' dias':' dia')+' para o TAF':'dia da prova')}}}
+  const w=Math.floor(DD(d,S)/7),dow=d.getDay(),f=d<F2?1:d<F3?2:3;
+  const ph=f===1?'Fase 1 · base sem lesão · semana '+(w+1)+' de 4':f===2?'Fase 2 · volume e ritmo · semana '+(w-3)+' de 8':'Fase 3 · ritmo de prova';
+  let o;
+  if(K(d)==='2027-02-28')o={t:'e',x:'Prova escrita PMESP',n:['Sem treino hoje. Boa prova.']};
+  else if(dow===0)o={t:'d',x:'Descanso',n:['Revisão de domingo de manhã.']};
+  else if(LIFT[dow]){o={t:'m',x:LIFT[dow],n:[AB]};if(f===2&&w===11)o.n.push('Semana da prova: carga leve, nada até a falha.');if(f===3&&dow===3)o.n.push('Fase 3: inferiores mais leves.')}
+  else o=runDay(f,w,dow);
+  if(HOL[K(d)])o.n.push(HOL[K(d)]+': confira o horário da academia.'+(f===1&&o.t==='c'?' Se perder o treino, repita a semana.':''));
+  o.ph=ph;return o;
+}
+
+/* ---------- estudos ---------- */
+const NIGHT={1:'Direito TJSP',2:'Português',3:'Direito TJSP',4:'Informática + RL (Matemática 1× por mês)',5:'Questões PMESP'};
+const SEQ=[
+['2026-12-07','Constitucional','Direitos e garantias fundamentais: art. 5º'],
+['2026-12-14','Constitucional','Arts. 6º a 17 (sociais, nacionalidade), 37 a 41 (Administração Pública) e 92'],
+['2026-12-21','Administrativo','Estatuto SP (Lei 10.261/68): arts. 1º a 86 · semana de Natal, ritmo leve'],
+['2026-12-28','Administrativo','Lei 10.261/68: arts. 171 a 175 e 239 a 323 · Ano Novo, ritmo leve'],
+['2027-01-04','Administrativo','Improbidade Administrativa (Lei 8.429/92)'],
+['2027-01-11','Processo Civil','CPC arts. 144 a 155 (impedimento, auxiliares) e 188 a 235 (atos e prazos)'],
+['2027-01-18','Processo Civil','CPC arts. 236 a 275 (citação e intimação) e 294 a 311 (tutela provisória)'],
+['2027-01-25','Processo Civil','CPC arts. 318 a 380 (petição inicial, contestação, saneamento)'],
+['2027-02-01','Processo Civil','CPC arts. 381 a 484 (provas)'],
+['2027-02-08','Processo Civil','CPC arts. 485 a 538 (sentença, coisa julgada, cumprimento)'],
+['2027-02-15','Processo Civil','CPC arts. 994 a 1.026 (recursos) + Lei 9.099 arts. 3º a 19 + Lei 12.153/09'],
+['2027-02-22','PMESP','Semana da prova: só revisão PMESP, sem matéria nova'],
+['2027-03-01','Penal','CP arts. 293 a 311-A (fé pública)'],
+['2027-03-08','Penal','CP arts. 312 a 359 do edital (Administração Pública)'],
+['2027-03-15','Processo Penal','CPP arts. 251 a 258, 261 a 267, 274 e 351 a 372 (citações e intimações)'],
+['2027-03-22','Processo Penal','CPP arts. 394 a 497 (procedimentos e júri)'],
+['2027-03-29','Processo Penal','CPP arts. 531 a 548 e 574 a 667 (recursos, habeas corpus, revisão)'],
+['2027-04-05','Processo Penal','Lei 9.099 arts. 60 a 83, 88 e 89 (JECrim) + revisão de Penal'],
+['2027-04-12','Legislação interna','Res. TJSP 850/2021 (teletrabalho), Res. 963/2025 (eproc) e LC 1.111/2010'],
+['2027-04-19','Legislação interna','Regimento Interno do TJSP'],
+['2027-04-26','NSCGJ','Tomo I: Cap. II (Seção I) e Cap. III (Seções I, II, V a VIII)'],
+['2027-05-03','NSCGJ','Tomo I: Cap. III (Seções IX a XIX)'],
+['2027-05-10','NSCGJ','Tomo I: Cap. XI (Seções I a VII)'],
+['2027-05-17','Revisão','Estatuto da Pessoa com Deficiência (arts. 1º a 13 e 34 a 38) + revisão geral']];
+function seqFor(d){let r=null;for(const s of SEQ)if(parse(s[0])<=d)r=s;return r&&DD(d,parse(r[0]))<7?r:null}
+function per(d){return d<FEV?0:d<=PROVA?1:2}
+function study(d){
+  const p=per(d),dow=d.getDay();
+  if(dow===0||dow===6)return null;
+  const sq=seqFor(d);
+  let m=sq?(sq[1]==='PMESP'?sq[2]:sq[1]+': '+sq[2]):(d>=S?'Direito TJSP: revisão em ciclos e questões':'Direito TJSP: teoria + lei seca'),n=p===1?'Questões PMESP':NIGHT[dow];
+  if(p===2&&dow===5)n='Direito TJSP';
+  if(p===0&&dow!==5)n+=' (questões)';
+  if(p===1&&d>=D(2027,1,22))m='Revisão PMESP: caderno de erros';
+  if(['2026-12-24','2026-12-25','2026-12-31','2027-01-01'].includes(K(d))){m='Folga de estudo de manhã';n='1 hora de questões';}
+  return{m,n};
+}
+function satSim(d){const p=per(d);if(K(d)==='2027-02-27')return'Revisão leve, sem simulado';if(p===2)return Math.floor(DD(d,S)/7)%2===0?'Simulado TJSP + redação depois da correção':'Simulado TJSP';if(p===1)return'Simulado PMESP';return Math.floor(DD(d,S)/7)%2===0?'Simulado PMESP':'Simulado TJSP'}
+
+/* ---------- agenda ---------- */
+function weekday(mode,d){
+  const r=mode==='rua',s=d?study(d):null,tr=d?day(d):null;
+  return[
+    ['5:30','Preparar o café','Moer, pesar, sem pressa'],
+    ['5:50','Leitura com o café','10 páginas ou 20 min, celular longe'],
+    ['6:10','Estudo 1',(s?s.m:'Teoria')+' · até '+(r?'7:30':'8:15')],
+    [r?'7:30':'8:15','Se arrumar e sair',r?'Sai 8:00 para o cliente':'Sai 8:50'],
+    ['9:00','Trabalho','No almoço: 30 min comendo + 30 min de AUVP'],
+    [r?'19:15':'18:30','Treino',(tr?TY[tr.t][0]+': '+tr.x:'')+' · até '+(r?'20:15':'19:45'),'hl'],
+    [r?'20:15':'19:45','Banho e jantar',''],
+    [r?'20:45':'20:30','Estudo 2',(s?s.n:'Questões e revisão')+' · até 22:00'],
+    ['22:00','Tempo livre','AUVP, se quiser'],
+    ['23:30','Dormir','6h de sono']
+  ];
+}
+function saturday(d){const tr=d?day(d):null;return[
+  ['8:00','Acordar, café e leitura',''],
+  ['9:00','Simulado',(d?satSim(d):'Alterna PMESP e TJSP')+' · até 12:00'],
+  ['12:00','Correção do simulado','Erros vão para o caderno'],
+  ['Tarde','Treino antes de sair',tr?tr.x:'Corrida longa ou teste','hl'],
+  ['Depois','Namorada','']]}
+function sunday(){return[
+  ['Livre','Acordar sem despertador, café e leitura',''],
+  ['10:00','Revisão de domingo','90 min · até 11:30'],
+  ['Tarde','Namorada','Volta 22–23h']]}
+function sched(el,rows){el.innerHTML=rows.map(r=>'<li'+(r[3]?' class="hl"':'')+'><time>'+esc(r[0])+'</time><div><b>'+esc(r[1])+'</b>'+(r[2]?'<small>'+esc(r[2])+'</small>':'')+'</div></li>').join('')}
+
+/* ---------- render: hoje ---------- */
+function trainHTML(d,p){return'<p class="ph">'+esc(p.ph)+'</p><span class="tag '+TY[p.t][1]+'">'+TY[p.t][0]+'</span><p class="x">'+esc(p.x)+'</p>'+p.n.map(s=>'<p class="n">'+esc(s)+'</p>').join('')}
+function renderHoje(){
+  const dow=today.getDay(),p=day(today);
+  $('hWhen').textContent=cap(longDate(today));
+  const big=dow===0?'Revisão da semana e namorada':dow===6?satSim(today)+' de manhã':study(today).m;
+  $('hBig').textContent=big;
+  $('hMode').hidden=dow===0||dow===6;
+  sched($('hSched'),dow===0?sunday():dow===6?saturday(today):weekday(st.mode,today));
+  $('hTrain').innerHTML=trainHTML(today,p);
+  const c=[],k=DD(PROVA,today);
+  if(k>0)c.push([k,k===1?'dia para a prova escrita':'dias para a prova escrita']);else if(k===0)c.push(['Hoje','é a prova escrita']);
+  const taf=tafD();if(taf&&DD(taf,today)>=0)c.push([DD(taf,today)||'Hoje',DD(taf,today)?'dias para o TAF':'é o TAF']);
+  const ab=st.ab.at(-1);if(ab)c.push([ab.v,'remadores no último teste']);
+  $('hCount').innerHTML=c.map(x=>'<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join('');
+  const last=st.rev.slice().sort((a,b)=>a.d<b.d?1:-1)[0];
+  $('hWeek').hidden=!(last&&(last.adj||last.meta));
+  if(last)$('hWeekBody').innerHTML=(last.adj?'<p><b>Ajuste:</b> '+esc(last.adj)+'</p>':'')+(last.meta?'<p><b>Meta mínima:</b> '+esc(last.meta)+'</p>':'')+'<p class="fine">Da revisão de '+esc(short(parse(last.d)))+'.</p>';
+  document.querySelectorAll('.seg2 button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===st.mode)));
+}
+
+/* ---------- render: treino ---------- */
+let sel=null,cm=null,painted=false;
+const calMin=D(2026,11,1);
+const calMax=()=>{const t=tafD()||D(2027,4,31);return D(t.getFullYear(),t.getMonth(),1)};
+function phases(){const taf=tafD(),end=taf||EST;return[
+  {a:S,b:add(F2,-1),l:'Base'},{a:F2,b:add(F3,-1),l:'Volume'},
+  {a:F3,b:taf?add(taf,-8):end,l:taf?'Ritmo':'Ritmo (até o TAF)'},
+  ...(taf?[{a:add(taf,-7),b:taf,l:'Polimento',pol:true}]:[])]}
+function renderLane(){
+  const P=phases(),total=DD(P.at(-1).b,S)+1;
+  $('lane').innerHTML=P.map(s=>{const n=DD(s.b,s.a)+1,done=Math.max(0,Math.min(n,DD(today,s.a)+1));return'<div class="'+(s.pol?'pol':'')+'" style="flex:'+n+' 1 0"><i data-w="'+(done/n*100)+'%" style="width:0"></i></div>'}).join('');
+  $('laneLabels').innerHTML=P.map(s=>{const n=DD(s.b,s.a)+1;return'<span style="flex:'+n+' 1 0">'+(n/total>.1?esc(s.l):'')+'</span>'}).join('');
+  const go=()=>$('lane').querySelectorAll('i').forEach(i=>i.style.width=i.dataset.w);
+  if(!painted&&!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(()=>requestAnimationFrame(go));else go();
+  painted=true;
+  $('tPhase').textContent=day(today).ph+(tafD()?' · TAF em '+short(tafD()):' · data do TAF ainda não definida');
+  $('tafIn').value=st.taf||'';
+}
+function renderCal(){
+  const y=cm.getFullYear(),mo=cm.getMonth(),first=D(y,mo,1),off=(first.getDay()+6)%7,len=D(y,mo+1,0).getDate(),taf=tafD();
+  $('monthLabel').textContent=cap(first.toLocaleDateString('pt-BR',{month:'long'}))+' '+y;
+  let h='';for(let i=0;i<off;i++)h+='<div></div>';
+  for(let n=1;n<=len;n++){const d=D(y,mo,n);
+    if(d<S||(taf&&d>taf)){h+='<div class="cell off"><span>'+n+'</span><span class="bar"></span></div>';continue}
+    const p=day(d);h+='<button class="cell '+TY[p.t][1]+(K(d)===K(today)?' today':'')+'" data-k="'+K(d)+'" aria-pressed="'+(K(d)===K(sel))+'" aria-label="'+esc(cap(longDate(d))+', '+TY[p.t][0])+'"><span>'+n+'</span><span class="bar"></span></button>'}
+  $('grid').innerHTML=h;
+  $('prevBtn').disabled=first<=calMin;$('nextBtn').disabled=first>=calMax();
+  renderDetail();
+}
+function renderDetail(anim){
+  const p=day(sel),isT=K(sel)===K(today),b=$('detail');
+  b.innerHTML='<h3 style="font-size:20px">'+esc(isT?'Hoje, '+longDate(sel):cap(longDate(sel)))+'</h3>'+trainHTML(sel,p);
+  if(anim){b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap')}
+}
+const mmss=s=>s<60?s+' s':Math.floor(s/60)+"'"+String(s%60).padStart(2,'0')+'"';
+function renderTests(){
+  const ab=st.ab,abL=ab.at(-1);
+  let h='';
+  if(abL){const d=36-abL.v;h+='<p class="note'+(d<=0?' ok':'')+'">'+esc(abL.v+' repetições: '+(abL.v>=42?'acima da meta de 42. Mantenha a cadência.':d<=0?'acima do mínimo de 36. Siga até 42 para ter margem.':'faltam '+d+' para o mínimo. No ritmo de 1 a 2 por semana, dá tempo com folga.'))+'</p>';
+    h+='<ul class="hist">'+ab.slice(-8).map((r,i,a)=>'<li><span>'+esc(short(parse(r.d)))+'</span><div class="track"><i style="width:'+Math.min(100,r.v/50*100)+'%"></i><b style="left:72%"></b></div><span>'+esc(r.v)+'</span><button aria-label="Apagar resultado" data-del="ab" data-i="'+(ab.length-a.length+i)+'">×</button></li>').join('')+'</ul><p class="fine">A marca laranja é o mínimo de 36.</p>'}
+  $('abOut').innerHTML=h;
+  const rn=st.run,rL=rn.at(-1);h='';
+  if(rL){const s=rL.s,kmh=Math.round(2400/s*36)/10,v=Math.round(s/6);let t=mmss(s)+' = '+String(kmh).replace('.',',')+' km/h, '+mmss(v)+' por volta de 400 m. ';
+    if(s<=720)t+='Dentro da meta de 12\'00". Mantenha os tiros a 12,0 km/h e foque no abdominal.';
+    else if(s<=780)t+='Passa no limite de 13\'00", sem folga. Faça os tiros a '+String(Math.round((kmh+.6)*10)/10).replace('.',',')+' km/h para criar margem.';
+    else t+='Acima do limite por '+mmss(s-780)+'. Faça os tiros a '+String(Math.round((kmh+.8)*10)/10).replace('.',',')+' km/h e suba 0,3 km/h por semana. Me mande esse número no chat.';
+    h+='<p class="note'+(s<=780?' ok':'')+'">'+esc(t)+'</p><ul class="hist">'+rn.slice(-8).map((r,i,a)=>'<li><span>'+esc(short(parse(r.d)))+'</span><div class="track r"><i style="width:'+Math.max(5,Math.min(100,(1080-r.s)/480*100))+'%"></i><b style="left:'+((1080-780)/480*100)+'%"></b></div><span>'+esc(mmss(r.s))+'</span><button aria-label="Apagar resultado" data-del="run" data-i="'+(rn.length-a.length+i)+'">×</button></li>').join('')+'</ul><p class="fine">Barra maior é mais rápido. A marca laranja é o limite de 13\'00".</p>'}
+  $('rOut').innerHTML=h;
+}
+
+/* ---------- render: estudos ---------- */
+function renderEstudos(){
+  const P=[['Dezembro e janeiro','TJSP 80% · PMESP 20%',80],['Fevereiro','TJSP 50% · PMESP 50% (bloco da noite)',50],['Depois de 28/02','TJSP 100%',100]],cur=per(today);
+  $('ePhases').innerHTML=P.map((p,i)=>'<div class="'+(i===cur?'cur':'')+'"><b>'+p[0]+(i===cur?' · agora':'')+'</b><span class="muted" style="font-size:14px">'+p[1]+'</span>'+(i===cur?'<div class="split"><div class="a" style="width:'+p[2]+'%">TJSP</div>'+(p[2]<100?'<div class="b" style="width:'+(100-p[2])+'%">PMESP</div>':'')+'</div>':'')+'</div>').join('');
+  const mon=add(today,-((today.getDay()+6)%7)),names=['Seg','Ter','Qua','Qui','Sex'];
+  $('eWeek').innerHTML=names.map((n,i)=>{const s=study(add(mon,i))||{m:'',n:''};return'<tr><td><b>'+n+'</b></td><td>'+esc(s.m)+'</td><td>'+esc(s.n)+'</td></tr>'}).join('');
+  const cw=seqFor(today)||(today<S?SEQ[0]:null);
+  $('eSeq').innerHTML=SEQ.map((s,i)=>{const d=parse(s[0]),c=cw===s;return'<tr'+(c?' style="background:var(--exam-bg)"':'')+'><td><b>'+(i+1)+'</b> · '+esc(short(d))+(c?' · agora':'')+'</td><td>'+esc(s[1])+'</td><td>'+esc(s[2])+'</td></tr>'}).join('');
+  const sat=add(mon,5);$('eSat').textContent='Este sábado ('+short(sat)+'): '+satSim(sat)+'.';
+}
+
+/* ---------- render: domingo ---------- */
+const MAT=['Português','Direito TJSP','Mat/RL','Informática','PMESP'];
+function lastSunday(){return add(today,-today.getDay())}
+function fillForm(r){
+  $('dDate').value=r?r.d:K(lastSunday());
+  $('dMat').innerHTML=MAT.map((m,i)=>{const q=r&&r.q&&r.q[i]||[,];return'<tr><td>'+esc(m)+'</td><td class="num"><input type="number" min="0" inputmode="numeric" data-q="'+i+'" data-f="0" aria-label="'+esc(m)+': feitas" value="'+esc(q[0]??'')+'"></td><td class="num"><input type="number" min="0" inputmode="numeric" data-q="'+i+'" data-f="1" aria-label="'+esc(m)+': acertos" value="'+esc(q[1]??'')+'"></td><td class="num pct" id="pc'+i+'">–</td></tr>'}).join('');
+  [['dH','h'],['dT','t'],['dP','p'],['dA','a'],['dOk','ok'],['dBad','bad'],['dAdj','adj'],['dMeta','meta']].forEach(([id,k])=>$(id).value=r&&r[k]!=null?r[k]:'');
+  calc();
+}
+function readQ(){return MAT.map((m,i)=>{const f=document.querySelector('[data-q="'+i+'"][data-f="0"]').value,a=document.querySelector('[data-q="'+i+'"][data-f="1"]').value;return[f===''?null:+f,a===''?null:+a]})}
+function stats(q){let F=0,A=0,worst=null,wp=101;q.forEach((x,i)=>{if(x[0]>0&&x[1]!=null){F+=x[0];A+=x[1];const p=x[1]/x[0]*100;if(p<wp){wp=p;worst=i}}});return{F,A,p:F?A/F*100:null,worst}}
+function calc(){
+  const q=readQ(),s=stats(q);
+  q.forEach((x,i)=>{const c=$('pc'+i);c.textContent=x[0]>0&&x[1]!=null?Math.round(x[1]/x[0]*100)+'%':'–';c.className='num pct'+(i===s.worst&&s.F?' worst':'')});
+  $('dRes').innerHTML='<div class="goal2"><p>Questões</p><b>'+s.F+'</b></div><div class="goal2"><p>Acerto geral</p><b>'+(s.p==null?'–':Math.round(s.p)+'%')+'</b></div><div class="goal2"><p>Pior matéria</p><b style="font-size:16px">'+(s.worst==null?'–':esc(MAT[s.worst]))+'</b><small>'+(s.worst==null?'':'+1 bloco na semana')+'</small></div>';
+}
+function summary(r){const s=stats(r.q);return['Revisão de '+short(parse(r.d)),'Horas de estudo: '+(r.h||0)+' / 20','Questões: '+s.F+(s.p==null?'':' | '+Math.round(s.p)+'% de acerto'),...MAT.map((m,i)=>r.q[i][0]>0&&r.q[i][1]!=null?'  - '+m+': '+Math.round(r.q[i][1]/r.q[i][0]*100)+'% ('+r.q[i][1]+'/'+r.q[i][0]+')':null).filter(Boolean),'Treinos: '+(r.t||0)+' / 6','Leitura: '+(r.p||0)+' páginas','AUVP: '+(r.a||0)+' aulas',r.ok?'Funcionou: '+r.ok:'',r.bad?'Quebrou: '+r.bad:'',r.adj?'Ajuste: '+r.adj:'',r.meta?'Meta mínima: '+r.meta:''].filter(Boolean).join('\n')}
+function current(){return{d:$('dDate').value,q:readQ(),h:$('dH').value,t:$('dT').value,p:$('dP').value,a:$('dA').value,ok:$('dOk').value.trim(),bad:$('dBad').value.trim(),adj:$('dAdj').value.trim(),meta:$('dMeta').value.trim()}}
+function renderHist(){
+  const R=st.rev.slice().sort((a,b)=>a.d<b.d?1:-1);
+  const last=R[0];$('dLast').hidden=!(last&&last.adj);if(last&&last.adj)$('dLast').textContent='Ajuste combinado na última revisão ('+short(parse(last.d))+'): '+last.adj;
+  $('dHist').innerHTML=R.length?R.map(r=>{const s=stats(r.q);return'<div class="rev"><header><b>'+esc(short(parse(r.d)))+'</b><span class="muted" style="font-size:14px">'+esc((r.h||0)+'h · '+s.F+' questões · '+(s.p==null?'–':Math.round(s.p)+'%'))+'</span></header>'+(s.worst!=null?'<p class="n">Pior matéria: <span class="worst">'+esc(MAT[s.worst])+'</span></p>':'')+(r.adj?'<p class="n">Ajuste: '+esc(r.adj)+'</p>':'')+'<div class="row" style="margin-top:4px"><button class="linkbtn" data-open="'+esc(r.d)+'">Abrir</button><button class="linkbtn" data-rdel="'+esc(r.d)+'">Apagar</button></div></div>'}).join(''):'<p class="muted">Nenhuma semana salva ainda. A primeira revisão é no domingo, 6 de dezembro.</p>';
+}
+
+/* ---------- rotina ---------- */
+function renderRotina(){sched($('rSched'),weekday(st.mode,null));sched($('rSat'),saturday(null));sched($('rSun'),sunday())}
+
+/* ---------- routing ---------- */
+const VIEWS=['hoje','treino','estudos','domingo','rotina'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'hoje';
+  document.querySelectorAll('[data-view]').forEach(e=>e.classList.toggle('on',e.dataset.view===v));
+  document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)&&a.setAttribute('aria-current','page'));
+  if(v==='treino')renderLane();}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+
+/* ---------- events ---------- */
+document.querySelectorAll('.seg2 button').forEach(b=>b.addEventListener('click',()=>{st.mode=b.dataset.m;lsSet();renderHoje();renderRotina();document.querySelectorAll('.seg2 button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===st.mode)))}));
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;sel=parse(b.dataset.k);$('grid').querySelectorAll('button[data-k]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderDetail(true)});
+$('prevBtn').addEventListener('click',()=>{const c=D(cm.getFullYear(),cm.getMonth()-1,1);if(c>=calMin){cm=c;renderCal()}});
+$('nextBtn').addEventListener('click',()=>{const c=D(cm.getFullYear(),cm.getMonth()+1,1);if(c<=calMax()){cm=c;renderCal()}});
+$('todayBtn').addEventListener('click',()=>{sel=today<S?S:today;cm=D(sel.getFullYear(),sel.getMonth(),1);renderCal();renderDetail(true)});
+$('tafSave').addEventListener('click',()=>{const v=$('tafIn').value,d=parse(v);
+  if(v&&(!d||d<F3)){$('tafErr').textContent='Escolha uma data a partir de março de 2027.';return}
+  $('tafErr').textContent='';st.taf=v||'';lsSet();painted=true;renderLane();if(cm>calMax())cm=calMax();renderCal();renderHoje()});
+$('abSave').addEventListener('click',()=>{const v=parseInt($('abIn').value,10);if(!(v>=0&&v<=120)){$('abErr').textContent='Digite quantas repetições você fez em 1 minuto.';return}
+  $('abErr').textContent='';st.ab.push({d:K(today),v});lsSet();$('abIn').value='';renderTests();renderHoje()});
+$('rSave').addEventListener('click',()=>{const m=parseInt($('rmIn').value,10),s=parseInt($('rsIn').value,10);
+  if(!(m>=5&&m<=30)||!(s>=0&&s<=59)){$('rErr').textContent='Digite o tempo em minutos e segundos, por exemplo 13 e 20.';return}
+  $('rErr').textContent='';st.run.push({d:K(today),s:m*60+s});lsSet();$('rmIn').value='';$('rsIn').value='';renderTests()});
+document.querySelector('[data-view="treino"]').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(!b)return;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='?';b.setAttribute('aria-label','Confirmar: apagar');setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='×'}},3000);return}
+  st[b.dataset.del].splice(+b.dataset.i,1);lsSet();renderTests();renderHoje()});
+$('dMat').addEventListener('input',calc);
+$('dSave').addEventListener('click',()=>{const r=current();if(!parse(r.d)){$('dErr').textContent='Escolha a data do domingo.';return}
+  st.rev=st.rev.filter(x=>x.d!==r.d);st.rev.push(r);lsSet();$('dErr').textContent='Semana de '+short(parse(r.d))+' salva.';renderHist();renderHoje()});
+$('dCopy').addEventListener('click',async()=>{const r=current();try{await navigator.clipboard.writeText(summary(r));$('dErr').textContent='Resumo copiado. Cole no chat se quiser que eu ajuste o plano.'}catch(e){$('dErr').textContent='O navegador não deixou copiar. Selecione o texto manualmente.'}});
+$('dHist').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),x=e.target.closest('[data-rdel]');
+  if(o){fillForm(st.rev.find(r=>r.d===o.dataset.open));window.scrollTo(0,0);$('dErr').textContent='Semana de '+short(parse(o.dataset.open))+' aberta para editar.'}
+  if(x){if(x.dataset.armed!=='1'){x.dataset.armed='1';x.textContent='Confirmar apagar';return}st.rev=st.rev.filter(r=>r.d!==x.dataset.rdel);lsSet();renderHist();renderHoje()}});
+
+/* ---------- init ---------- */
+sel=today<S?S:today;cm=D(sel.getFullYear(),sel.getMonth(),1);if(cm>calMax())cm=calMax();
+renderHoje();renderCal();renderTests();renderEstudos();
+const ex=st.rev.find(r=>r.d===K(lastSunday()));fillForm(ex||null);renderHist();renderRotina();route();
+}
+</script>
+</body>
+</html>
