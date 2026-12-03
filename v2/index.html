@@ -404,6 +404,14 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
       <h2>Semanas anteriores</h2>
       <div id="sHist"></div>
     </section>
+    <section class="card">
+      <h2>Backup</h2>
+      <p class="muted" id="bkInfo" style="font-size:14px"></p>
+      <div class="irow"><button class="btn pri" id="bkOut">Salvar backup</button><button class="btn" id="bkIn">Restaurar backup</button></div>
+      <input type="file" id="bkFile" accept="application/json,.json" hidden>
+      <p class="err" id="bkMsg" role="status" style="color:var(--ink-2)"></p>
+      <p class="fine">O arquivo guarda tudo: blocos marcados, questões, testes, edital, livro, AUVP e retrospectivas. Mande para o Google Drive ou para você mesmo no WhatsApp.</p>
+    </section>
   </div>
 </main>
 
@@ -725,10 +733,26 @@ function renderSemana(){
   $('sWorst').textContent=worst&&ks.length>1?'Pior matéria: '+worst+'. Ela ganha mais um bloco na próxima semana.'+(w.q['Português']&&pct(w.q['Português'][1],w.q['Português'][0])<70?' Português abaixo de 70%: volta a ser semanal.':''):'';
   const rv=st.rev.find(r=>r.d===K(end))||{};
   ['ok','bad','adj','meta'].forEach(k=>$('s'+cap(k)).value=rv[k]||'');
-  $('sMsg').textContent='';
+  $('sMsg').textContent='';renderBk();
   const R=st.rev.slice().sort((a,b)=>a.d<b.d?1:-1);
   $('sHist').innerHTML=R.length?R.map(r=>'<div class="rev"><header><b>Semana até '+esc(short(parse(r.d)))+'</b><button class="link" data-goweek="'+esc(r.d)+'">Abrir</button></header>'+(r.adj?'<p class="muted" style="font-size:14px">Ajuste: '+esc(r.adj)+'</p>':'')+'</div>').join(''):'<p class="muted" style="font-size:14px">A primeira revisão é no domingo, 6/12.</p>';
 }
+function renderBk(){const l=parse(st.lastBk),d=l?DD(today,l):null;
+  $('bkInfo').textContent=l?'Último backup: '+short(l)+(d>7?' · faz '+d+' dias, salve outro':''):'Nenhum backup ainda. Faça um por semana, depois da revisão de domingo.';
+  $('bkInfo').style.color=!l||d>7?'var(--taf)':''}
+async function backupOut(){
+  st.lastBk=K(today);save();
+  const txt=JSON.stringify({app:'rotina',ver:1,em:new Date().toISOString(),st}),name='rotina-backup-'+K(today)+'.json';
+  try{const f=new File([txt],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Backup da Rotina'});$('bkMsg').textContent='Backup enviado.';renderBk();return}}catch(e){if(e&&e.name==='AbortError'){$('bkMsg').textContent='Envio cancelado.';return}}
+  try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('bkMsg').textContent='Arquivo '+name+' salvo em Downloads.'}
+  catch(e){try{await navigator.clipboard.writeText(txt);$('bkMsg').textContent='Não deu para baixar aqui. O backup foi copiado: cole numa nota ou mensagem.'}catch(e2){$('bkMsg').textContent='Não foi possível salvar o backup neste navegador.'}}
+  renderBk()}
+let pend=null;
+function restore(obj){
+  if(!obj||obj.app!=='rotina'||!obj.st||!obj.st.v)throw new Error('x');
+  st=obj.st;for(const [k,v] of Object.entries({days:{},ab:[],run:[],seq:{},rev:[],book:{t:'',n:0,c:0},auvp:{t:0,d:0}}))if(typeof st[k]!=='object'||st[k]===null)st[k]=v;
+  save();route();}
 function summary(){const end=add(sw,6),w=weekData(sw),q=qTot(w.q);return['Semana '+short(sw)+' a '+short(end),'Estudo: '+(Math.round(w.min/6)/10)+'h / 20h','Treinos: '+w.tr+'/'+w.tt,'Blocos: '+w.bn+'/'+w.bt,'Questões: '+q.f+(q.f?' ('+pct(q.a,q.f)+'%)':''),...Object.entries(w.q).map(([m,v])=>'  - '+m+': '+pct(v[1],v[0])+'% ('+v[1]+'/'+v[0]+')'),'Leitura: '+w.pg+' páginas','AUVP: '+w.au+' aulas','Remador: '+(st.ab.at(-1)?st.ab.at(-1).v:'–'),$('sOk').value&&'Funcionou: '+$('sOk').value,$('sBad').value&&'Quebrou: '+$('sBad').value,$('sAdj').value&&'Ajuste: '+$('sAdj').value,$('sMeta').value&&'Meta mínima: '+$('sMeta').value].filter(Boolean).join('\n')}
 
 /* ---------- rotas ---------- */
@@ -771,6 +795,12 @@ $('testsUndo').addEventListener('click',()=>{const a=st.ab.at(-1),r=st.run.at(-1
 $('sPrev').addEventListener('click',()=>{sw=add(sw,-7);renderSemana()});
 $('sNext').addEventListener('click',()=>{sw=add(sw,7);renderSemana()});
 $('sSave').addEventListener('click',()=>{const d=K(add(sw,6));st.rev=st.rev.filter(r=>r.d!==d);st.rev.push({d,ok:$('sOk').value.trim(),bad:$('sBad').value.trim(),adj:$('sAdj').value.trim(),meta:$('sMeta').value.trim()});save();renderSemana();$('sMsg').textContent='Semana salva. O ajuste aparece na aba Hoje.';toast('Semana salva')});
+$('bkOut').addEventListener('click',backupOut);
+$('bkIn').addEventListener('click',()=>{if(pend){const o=pend;pend=null;$('bkIn').textContent='Restaurar backup';try{restore(o);$('bkMsg').textContent='Backup restaurado.';toast('Backup restaurado')}catch(e){$('bkMsg').textContent='Arquivo inválido.'}return}$('bkFile').value='';$('bkFile').click()});
+$('bkFile').addEventListener('change',async()=>{const f=$('bkFile').files[0];if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!o||o.app!=='rotina'||!o.st||!o.st.v)throw 0;pend=o;
+    const n=Object.keys(o.st.days||{}).length;$('bkMsg').textContent='Backup de '+(o.em?new Date(o.em).toLocaleDateString('pt-BR'):'data desconhecida')+' com '+n+' dia(s) registrados. Isso substitui tudo o que está no app agora.';$('bkIn').textContent='Confirmar restauração'}
+  catch(e){pend=null;$('bkMsg').textContent='Esse arquivo não é um backup da Rotina.'}});
 $('sCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary());$('sMsg').textContent='Resumo copiado. Cole no chat para ajustar o plano.'}catch(e){$('sMsg').textContent='O navegador não deixou copiar.'}});
 
 /* relógio: atualiza o "agora" e vira o dia */
