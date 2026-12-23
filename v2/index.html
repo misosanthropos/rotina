@@ -77,6 +77,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 /* now */
 .now{background:var(--accent);color:var(--accent-ink);border:0;position:relative;overflow:hidden}
+.now .miss{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.12);font-size:14px;line-height:1.4}
 .now .lab{font-size:13px;font-weight:700;opacity:.8;margin:0}
 .now .what{font-size:28px;font-stretch:70%;font-weight:780;line-height:1.08;margin:4px 0 0;text-wrap:balance}
 .now .sub{opacity:.85;margin-top:6px;font-size:15px}
@@ -371,7 +372,7 @@ input,textarea{background:var(--glass);border-color:var(--glass-b);box-shadow:in
 
     <section class="card">
       <h2>2.400 m</h2>
-      <p class="muted" style="font-size:14px">Testes em 09/01 e 06/03 · limite 13'00" · meta 12'00"</p>
+      <p class="muted" style="font-size:14px">Testes em 30/01 e 27/03 · limite 13'00" · meta 12'00"</p>
       <div class="fig"><svg id="rFig" role="img" aria-label="Evolução dos 2.400 m"></svg></div>
       <p class="muted" id="rVerdict" style="font-size:14px"></p>
       <div class="irow"><input type="number" id="rmIn" min="5" max="30" inputmode="numeric" placeholder="min"><span class="unit">min</span><input type="number" id="rsIn" min="0" max="59" inputmode="numeric" placeholder="s"><span class="unit">s</span><button class="btn pri" id="rSave">Salvar</button></div>
@@ -416,8 +417,8 @@ input,textarea{background:var(--glass);border-color:var(--glass-b);box-shadow:in
     </section>
 
     <section class="card">
-      <h2>Direito, semana a semana</h2>
-      <p class="muted" style="font-size:14px">Toque no status: a estudar, estudada, revisada.</p>
+      <h2>Direito, tema a tema</h2>
+      <p class="muted" style="font-size:14px">Uma fila sem datas: o tema atual fica até você terminar, leve 2 dias ou 2 semanas. Toque no status para mudar.</p>
       <div id="eSeq"></div>
     </section>
 
@@ -531,7 +532,7 @@ const pct=(a,b)=>b?Math.round(a/b*100):0;
 const todayF=()=>{const n=new Date();return D(n.getFullYear(),n.getMonth(),n.getDate())};
 let today=todayF();
 const monday=d=>add(d,-((d.getDay()+6)%7));
-const S=D(2026,11,7),F2=D(2027,0,4),F3=D(2027,2,1),PROVA=D(2027,1,28),FEV=D(2027,1,1),EST=D(2027,3,30);
+const S=D(2026,11,7),TS=D(2026,11,28),F2=D(2027,0,25),F3=D(2027,2,22),PROVA=D(2027,1,28),FEV=D(2027,1,1),EST=D(2027,3,30);
 
 /* ---------- estado ---------- */
 const LSK='rotina-2:v1',OLD='plano-rotina-2027:v1';
@@ -565,21 +566,21 @@ const RACE='2.400 m: 11,1 km/h passa no limite, 12,0 fecha em 12\'00". Não larg
 const HOL={'2026-12-24':'Véspera de Natal','2026-12-25':'Natal','2026-12-31':'Véspera de Ano Novo','2027-01-01':'Ano Novo','2027-02-09':'Carnaval','2027-03-26':'Sexta-feira Santa','2027-04-21':'Tiradentes'};
 const F1=[['8× (1 min correndo / 2 andando)','8× (1 min correndo / 2 andando)'],['6× (2 min correndo / 1 andando)','6× (3 min correndo / 1 andando)'],['4× (4 min correndo / 1 andando)','3× (6 min correndo / 1 andando)'],['2× (10 min correndo / 1 andando)','20 min contínuos']];
 const T2=[[4,'10,5'],[5,'10,5'],[5,'10,8'],[6,'10,8'],[4,'11,1'],[6,'11,1'],[7,'11,1'],[4,'11,1']];
-const Q2=[25,25,28,30,25,32,35,20],S2=[0,30,33,36,30,40,45,-1];
+const Q2=[25,25,28,30,20,32,35,30],S2=[0,30,33,36,-1,40,45,40];
 const POL={7:['c','4×400 m a 11,1 km/h, pausa de 90 s',['Polimento: menos volume, mesma intensidade.']],6:['m','3×30 remadores leves + mobilidade',['Nada pesado de pernas até a prova.']],5:['c','Trote de 20 min + 3×50 m fortes',['Meta dos 50 m: até 8"25.']],4:['m','Mobilidade + 2×20 remadores',[]],3:['c','Trote leve de 15 min',['Termine com a sensação de que sobrou.']],2:['d','Descanso',[]],1:['d','Descanso. Separe documento, atestado e roupa',['Durma cedo.']],0:['t','Dia do TAF',['Leve o atestado médico.',RACE]]};
 function runDay(f,w,dow){
   let x,n=[];
   if(f===1){const r=F1[w];x=dow===6?r[1]:r[0];n=['Ritmo de conversa: 7,5–8,5 km/h, inclinação 1%.',PREV,DOR];if(dow===6)n.push(ABT)}
   else if(f===2){const j=w-4;
-    if(dow===2){x=T2[j][0]+'×400 m a '+T2[j][1]+' km/h, pausa de 90 s';n=['Aqueça com 10 min de trote.',PREV];if(j===4)n.push('Semana mais leve.')}
-    else if(dow===4){x='Contínuo de '+Q2[j]+' min a 8,0–9,0 km/h';n=[j===7?'Semana da prova: só para soltar.':'O objetivo é tempo correndo.',PREV]}
+    if(dow===2){x=T2[j][0]+'×400 m a '+T2[j][1]+' km/h, pausa de 90 s';n=['Aqueça com 10 min de trote.',PREV];if(j===4)n.push('Semana da prova escrita: mais leve.')}
+    else if(dow===4){x='Contínuo de '+Q2[j]+' min a 8,0–9,0 km/h';n=[j===4?'Semana da prova escrita: só para soltar.':'O objetivo é tempo correndo.',PREV]}
     else if(S2[j]===0){x='Teste de 2.400 m';n=['Comece a 10,5 km/h e ajuste pela sensação.','Salve o tempo nesta aba.',ABT]}
     else if(S2[j]<0)return{t:'d',x:'Descanso: véspera da prova',n:['Durma cedo.']};
     else{x='Contínuo de '+S2[j]+' min leve';n=[PREV,ABT]}
   }else{const j=w-12,v=j>=4?'12,0':'11,5';
     if(dow===2){x=j%2===0?'6×400 m a '+v+' km/h, pausa de 90 s':'4×800 m a 11,1 km/h, pausa de 2 min';n=['Aqueça com 10 min de trote.',PREV]}
     else if(dow===4){x='30 min leve + 4 acelerações de 50 m';n=['As acelerações treinam os 50 m.',PREV]}
-    else if(j===0){x='Teste de 2.400 m';n=['Compare com o teste de 09/01.',ABT]}
+    else if(j===0){x='Teste de 2.400 m';n=['Compare com o teste de 30/01.',ABT]}
     else if(j%2===1){x='Simulado completo do TAF';n=[SIM,RACE]}
     else{x='Contínuo de 40 min leve';n=[PREV,ABT]}
   }
@@ -587,15 +588,15 @@ function runDay(f,w,dow){
 }
 function day(d){
   const taf=tafD();
-  if(d<S)return{t:'d',x:'O plano começa na segunda, 7/12',n:['Caminhe 20 min em dias alternados até lá.'],ph:'Antes do plano'};
+  if(d<TS)return{t:'d',x:'O treino começa na segunda, 28/12',n:['Até lá, se quiser, caminhe 20 min em dias alternados.'],ph:'Treino começa em 28/12'};
   if(taf){const r=DD(taf,d);if(r<0)return{t:'d',x:'Recuperação: descanso ou caminhada',n:[],ph:'Depois do TAF'};
     if(r<=7){const p=POL[r];return{t:p[0],x:p[1],n:p[2].slice(),ph:'Polimento'}}}
-  const w=Math.floor(DD(d,S)/7),dow=d.getDay(),f=d<F2?1:d<F3?2:3;
+  const w=Math.floor(DD(d,TS)/7),dow=d.getDay(),f=d<F2?1:d<F3?2:3;
   const ph=f===1?'Fase 1 · base · semana '+(w+1)+' de 4':f===2?'Fase 2 · volume · semana '+(w-3)+' de 8':'Fase 3 · ritmo de prova';
   let o;
   if(K(d)==='2027-02-28')o={t:'e',x:'Prova escrita PMESP',n:['Sem treino.']};
   else if(dow===0)o={t:'d',x:'Descanso',n:[]};
-  else if(LIFT[dow]){o={t:'m',x:LIFT[dow],n:[AB]};if(f===2&&w===11)o.n.push('Semana da prova: carga leve.')}
+  else if(LIFT[dow]){o={t:'m',x:LIFT[dow],n:[AB]};if(f===2&&w===8)o.n.push('Semana da prova escrita: carga leve.')}
   else o=runDay(f,w,dow);
   if(HOL[K(d)])o.n.push(HOL[K(d)]+': confira o horário da academia.');
   o.ph=ph;return o;
@@ -629,7 +630,11 @@ const SEQ=[
 ['2027-05-17','Revisão','Estatuto PcD (1º a 13, 34 a 38) + revisão geral']];
 const MCOL={'Constitucional':'#1E5BA8','Administrativo':'#5546C2','Processo Civil':'#0F7C66','Penal':'#C9481A','Processo Penal':'#B7791F','Leg. interna':'#4E5A63','NSCGJ':'#8A3FA0','Revisão':'#808A91'};
 const SUBJ=[...new Set(SEQ.map(s=>s[1]).filter(m=>m!=='PMESP'))];
-function seqFor(d){let r=null,i=-1;SEQ.forEach((s,j)=>{if(parse(s[0])<=d){r=s;i=j}});return r&&DD(d,parse(r[0]))<7?{s:r,i}:null}
+const QI=SEQ.map((s,i)=>i).filter(i=>SEQ[i][1]!=='PMESP');
+let GEN=false;
+function curTopic(){const i=QI.find(i=>!((st.seq[i]||0)>=1));return i==null?null:{s:SEQ[i],i}}
+function seqFor(d){if(GEN)return null;const r=peek(d);if(r.topic!=null&&SEQ[r.topic]&&DD(d,today)<0)return{s:SEQ[r.topic],i:r.topic};return curTopic()}
+function sessions(i){let n=0;for(const v of Object.values(st.days))if(v.topic===i&&v.done&&v.done.e1)n++;return n}
 function per(d){return d<FEV?0:d<=PROVA?1:2}
 function night(d){
   if(d<S)return'Preparação: montar o método';
@@ -642,7 +647,7 @@ function study(d){
   const dow=d.getDay();if(dow===0||dow===6)return null;
   if(d<S)return{m:'Montar o método de estudo',n:'Organizar material, apps e caderno de erros'};
   const q=seqFor(d);
-  let m=q?(q.s[1]==='PMESP'?q.s[2]:q.s[1]+': '+q.s[2]):(d>=S?'Direito TJSP: revisão em ciclos':'Direito TJSP: teoria + lei seca'),nt=night(d),n=/^Questões/.test(nt)?nt:nt+' (questões)';
+  let m=GEN?'Direito TJSP: próximo tema da fila':q?q.s[1]+': '+q.s[2]:'Direito TJSP: revisão em ciclos',nt=night(d),n=/^Questões/.test(nt)?nt:nt==='Direito TJSP'&&q?'Questões de '+q.s[1]:nt+' (questões)';
   if(per(d)===1&&d>=D(2027,1,22))m='Revisão PMESP: caderno de erros';
   if(['2026-12-24','2026-12-25','2026-12-31','2027-01-01'].includes(K(d))){m='Folga de estudo';n='1 hora de questões'}
   return{m,n};
@@ -672,10 +677,12 @@ function blocks(d){
 }
 const checkable=d=>blocks(d).filter(b=>b.check);
 function doneCount(d){const r=peek(d),c=checkable(d);return{n:c.filter(b=>r.done&&r.done[b.id]).length,t:c.length}}
-function streak(){let s=0,d=today;const ok=x=>{const c=doneCount(x);return c.t&&c.n>=Math.ceil(c.t/2)};if(!ok(d))d=add(d,-1);while(ok(d)&&s<400){s++;d=add(d,-1)}return s}
+const goodDay=x=>{const c=doneCount(x);return c.t&&c.n>=Math.ceil(c.t/2)};
+function weekGood(){let n=0;for(let d=monday(today);d<=today;d=add(d,1))if(goodDay(d))n++;return n}
+function missedYesterday(){const y=add(today,-1),dw=y.getDay();if(y<S||dw===0||dw===6)return false;const r=peek(y),bl=blocks(y).filter(b=>b.id==='e1'||b.id==='e2');return bl.length>0&&!bl.some(b=>r.done&&r.done[b.id])}
 function qTot(q){let f=0,a=0;for(const v of Object.values(q||{})){f+=v[0];a+=v[1]}return{f,a}}
 
-window.__rotina={blocks,day,study,satSim,K,add,parse,TY};
+window.__rotina={blocks,day,study,satSim,K,add,parse,TY,generic:v=>{GEN=!!v}};
 /* ---------- desenho ---------- */
 function ring(el,p,big,small){const ex=el.querySelector('.fg');if(ex){ex.style.opacity=p>0?1:0;ex.setAttribute('stroke-dasharray',Math.max(.01,Math.min(100,p))+' 100');el.querySelector('.c b').textContent=big;el.querySelector('.c span').textContent=small;return}el.innerHTML='<svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"/></svg><div class="c"><b class="num">'+esc(big)+'</b><span>'+esc(small)+'</span></div>';const c=el.querySelector('.fg');c.style.opacity=p>0?1:0;requestAnimationFrame(()=>requestAnimationFrame(()=>c.setAttribute('stroke-dasharray',Math.max(.01,Math.min(100,p))+' 100')))}
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -688,7 +695,7 @@ function renderHoje(){
   $('hTitle').textContent=isT?'Hoje':DD(hd,today)===-1?'Ontem':DD(hd,today)===1?'Amanhã':cap(hd.toLocaleDateString('pt-BR',{weekday:'long'}));
   $('hDate').textContent=isT||Math.abs(DD(hd,today))===1?cap(longDate(hd)):hd.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:hd.getFullYear()!==today.getFullYear()?'numeric':undefined});
   ring($('hRing'),pct(dc.n,dc.t),dc.n+'/'+dc.t,'blocos');
-  const sk=streak();$('hStreak').querySelector('span').textContent=sk?sk+(sk>1?' dias seguidos':' dia'):'Comece hoje';
+  const sk=weekGood();$('hStreak').querySelector('span').textContent=sk?sk+(sk>1?' dias bons':' dia bom')+' na semana':'Semana nova';
   const q=qTot(rec.q),ch=[];
   if(q.f)ch.push('<span class="chip"><b>'+q.f+'</b> questões · '+pct(q.a,q.f)+'%</span>');
   if(rec.pg)ch.push('<span class="chip"><b>'+rec.pg+'</b> páginas</span>');
@@ -705,6 +712,7 @@ function renderHoje(){
   else if(cur){const left=cur.b-nm,done=rec.done&&rec.done[cur.id];h='<p class="lab">Agora</p><p class="what">'+esc(cur.name)+'</p>'+(cur.sub?'<p class="sub">'+esc(cur.sub)+'</p>':'')+'<div class="bar"><i style="width:'+pct(nm-cur.a,cur.b-cur.a)+'%"></i></div><div class="row"><span>termina em '+dur(left)+'</span>'+(cur.check?'<button class="done" data-tick="'+cur.id+'">'+(done?'Feito ✓':'Marcar feito')+'</button>':'')+'</div>'}
   else if(nx){h='<p class="lab">Próximo · '+hm(nx.a)+'</p><p class="what">'+esc(nx.name)+'</p>'+(nx.sub?'<p class="sub">'+esc(nx.sub)+'</p>':'')+'<div class="row"><span>em '+dur(nx.a-nm)+'</span></div>'}
   else h='<p class="lab">Dia encerrado</p><p class="what">'+(dc.n===dc.t?'Tudo feito. Boa!':dc.n+' de '+dc.t+' blocos')+'</p><p class="sub">Durma bem.</p>';
+  if(isT&&missedYesterday())h+='<p class="miss">Ontem o estudo não rolou. Não compense: faça só o de hoje, nem que seja a versão mínima. Regra: nunca falhar dois dias seguidos.</p>';
   $('hNow').innerHTML=h;const gt=$('goToday');if(gt)gt.onclick=()=>{hd=today;route()};
   /* linha */
   $('hTl').innerHTML=bl.map(b=>{const ok=b.check&&rec.done&&rec.done[b.id],isC=cur&&cur.id===b.id;return'<li class="'+(b.check?'':'info ')+(ok?'ok ':'')+(isC?'cur':'')+'" style="--k:'+KC[b.kind]+'"><time>'+hm(b.a)+'</time><div class="body"'+(b.check||b.id==='treino'?' data-det="'+b.id+'" role="button" tabindex="0" aria-label="Detalhes: '+esc(b.name)+'"':'')+'><b>'+esc(b.name)+'</b>'+(b.sub?'<small>'+esc(b.sub)+'</small>':'')+'</div>'+(b.check?'<button class="tick" data-tick="'+b.id+'" aria-pressed="'+!!ok+'" aria-label="'+esc(b.name)+': feito">'+CHECK+'</button>':'<span></span>')+'</li>'}).join('');
@@ -713,7 +721,7 @@ function renderHoje(){
   $('hCombo').hidden=!(last&&(last.adj||last.meta));
   if(last)$('hCombo').innerHTML='<h2>Combinado no domingo</h2>'+(last.adj?'<p><b>Ajuste:</b> '+esc(last.adj)+'</p>':'')+(last.meta?'<p><b>Meta mínima:</b> '+esc(last.meta)+'</p>':'');
 }
-function tick(id){const r=dayRec(hd);r.done[id]=!r.done[id];save();setTimeout(()=>{refreshDet();if(r.done[id])document.querySelectorAll('#hTl [data-tick="'+id+'"]').forEach(x=>x.classList.add('pop'))});if(r.done[id]){const c=doneCount(hd);toast(c.n===c.t?'Dia completo!':'Feito · '+c.n+' de '+c.t)}renderHoje()}
+function tick(id){const r=dayRec(hd);r.done[id]=!r.done[id];if(id==='e1'){const q=seqFor(hd);if(r.done[id]&&q)r.topic=q.i;else if(!r.done[id])delete r.topic}save();setTimeout(()=>{refreshDet();if(r.done[id])document.querySelectorAll('#hTl [data-tick="'+id+'"]').forEach(x=>x.classList.add('pop'))});if(r.done[id]){const c=doneCount(hd);toast(c.n===c.t?'Dia completo!':'Feito · '+c.n+' de '+c.t)}renderHoje()}
 
 /* ---------- detalhes ---------- */
 const PL='https://www.planalto.gov.br/ccivil_03/';
@@ -731,8 +739,9 @@ function detailHTML(id){
   const tr=day(hd),rec=peek(hd),done=rec.done&&rec.done[id];
   let h='<div class="dt-h"><span class="tag '+({study:'exam',rev:'exam',read:'taf',auvp:'lift',train:'run',exam:'taf',info:'rest'}[b.kind]||'rest')+'">'+hm(b.a)+' – '+hm(Math.min(b.b,1439))+'</span><span class="muted" style="font-size:13px">'+esc(cap(longDate(hd)))+'</span></div><h2 class="dt-t" id="detT">'+esc(b.name)+'</h2>';
   if(id==='e1'){const q=seqFor(hd);
-    if(q&&q.s[1]!=='PMESP'){const v=st.seq[q.i]||0;h+='<p class="dt-s"><b>'+esc(q.s[1])+'</b> · '+esc(q.s[2])+'</p><p class="muted" style="font-size:14px">Semana '+(q.i+1)+' de '+SEQ.length+' do edital</p>';
-      h+='<div class="dt-act"><button class="st" data-seq="'+q.i+'" data-s="'+v+'" style="flex:1;height:44px">'+['A estudar','Estudada','Revisada'][v]+'</button></div>';
+    if(q&&b.sub===q.s[1]+': '+q.s[2]){const v=st.seq[q.i]||0,ns=sessions(q.i),pos=QI.indexOf(q.i)+1;h+='<p class="dt-s"><b>'+esc(q.s[1])+'</b> · '+esc(q.s[2])+'</p><p class="muted" style="font-size:14px">Tema '+pos+' de '+QI.length+' da fila · '+(ns?ns+(ns>1?' sessões':' sessão')+' até agora':'primeira sessão')+'</p>';
+      h+=v?'<div class="dt-act"><button class="st" data-seq="'+q.i+'" data-s="'+v+'" style="flex:1;height:44px">'+['A estudar','Estudado','Revisado'][v]+'</button></div>':'<div class="dt-act"><button class="btn pri" data-finish="'+q.i+'" style="flex:1">Terminei este tema</button></div>';
+      h+=box('Sem prazo','<p style="margin:0">O tema fica aqui até você terminar. Se um dia falhar, ele só espera: nada atrasa.</p><p class="fine" style="margin-top:6px">Dia ruim? Versão mínima: 25 min de lei seca do tema. Conta como feito.</p>');
       const L=SEQLAW[q.i]||[];if(L.length)h+=box('Lei seca',L.map(k=>'<p style="margin:4px 0 0"><a href="'+LAWS[k][1]+'" target="_blank" rel="noopener">'+esc(LAWS[k][0])+' ›</a></p>').join('')+'<p class="fine" style="margin-top:6px">Leia só os artigos do tema.</p>')}
     else h+='<p class="dt-s">'+esc(b.sub)+'</p>';
     h+=methBox('e1')}
@@ -773,7 +782,7 @@ function renderLogList(){const r=peek(hd),it=[];
 
 /* ---------- TREINO ---------- */
 let wk=monday(hd),wsel=hd;
-function phases(){const taf=tafD(),end=taf||EST;return[{a:S,b:add(F2,-1),l:'Base'},{a:F2,b:add(F3,-1),l:'Volume'},{a:F3,b:taf?add(taf,-8):end,l:'Ritmo'},...(taf?[{a:add(taf,-7),b:taf,l:'Polim.',pol:true}]:[])]}
+function phases(){const taf=tafD(),end=taf||EST;return[{a:TS,b:add(F2,-1),l:'Base'},{a:F2,b:add(F3,-1),l:'Volume'},{a:F3,b:taf?add(taf,-8):end,l:'Ritmo'},...(taf?[{a:add(taf,-7),b:taf,l:'Polim.',pol:true}]:[])]}
 const ICON={run:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 16l5-5 4 3 7-8"/></svg>',lift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>',rest:'',taf:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h2v18H5zM8 4h11l-3 4 3 4H8z"/></svg>',exam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 4h10v16H7zM10 9h4M10 13h4"/></svg>'};
 function renderTreino(){
   $('tPhase').textContent=day(today).ph+(tafD()?' · TAF em '+short(tafD()):'');
@@ -782,7 +791,7 @@ function renderTreino(){
     h+='<button class="dc '+c+(K(d)===K(today)?' today':'')+(did?' did':'')+'" data-d="'+K(d)+'" aria-pressed="'+(K(d)===K(wsel))+'" aria-label="'+esc(cap(longDate(d))+', '+TY[p.t][0]+(did?', feito':''))+'"><small>'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d.getDay()]+'</small><b>'+d.getDate()+'</b><i>'+ICON[c]+'</i></button>'}
   $('wStrip').innerHTML=h;renderWDetail();
   /* lane */
-  const P=phases(),tot=DD(P.at(-1).b,S)+1;
+  const P=phases(),tot=DD(P.at(-1).b,TS)+1;
   $('lane').innerHTML=P.map(s=>{const n=DD(s.b,s.a)+1,dn=Math.max(0,Math.min(n,DD(today,s.a)+1));return'<div class="'+(s.pol?'pol':'')+'" style="flex:'+n+' 1 0"><i style="width:'+(dn/n*100)+'%"></i></div>'}).join('');
   $('laneL').innerHTML=P.map(s=>{const n=DD(s.b,s.a)+1;return'<span style="flex:'+n+' 1 0">'+(n/tot>.08?esc(s.l):'')+'</span>'}).join('');
   /* tiles */
@@ -812,7 +821,7 @@ function drawCharts(){
   const ab=st.ab.slice(-12).map(r=>({d:r.d,v:r.v})),mx=Math.max(50,...ab.map(p=>p.v+4));
   chart($('abFig'),ab,{min:Math.min(20,...ab.map(p=>p.v-4)),max:mx,lines:[{v:36,t:'36',c:'var(--taf)'},{v:42,t:'42',c:'var(--run)'}],c:'var(--lift)',f:v=>v+' reps',empty:'Salve o primeiro teste'});
   const rn=st.run.slice(-12).map(r=>({d:r.d,v:r.s}));
-  chart($('rFig'),rn,{min:Math.min(690,...rn.map(p=>p.v-20)),max:Math.max(900,...rn.map(p=>p.v+20)),inv:true,lines:[{v:780,t:"13'",c:'var(--taf)'},{v:720,t:"12'",c:'var(--run)'}],c:'var(--run)',f:mmss,empty:'Primeiro teste em 09/01'});
+  chart($('rFig'),rn,{min:Math.min(690,...rn.map(p=>p.v-20)),max:Math.max(900,...rn.map(p=>p.v+20)),inv:true,lines:[{v:780,t:"13'",c:'var(--taf)'},{v:720,t:"12'",c:'var(--run)'}],c:'var(--run)',f:mmss,empty:'Primeiro teste em 30/01'});
   const l=st.run.at(-1);let t='';
   if(l){const kmh=Math.round(2400/l.s*36)/10,f=v=>String(v).replace('.',',');t=mmss(l.s)+' = '+f(kmh)+' km/h. '+(l.s<=720?'Dentro da meta. Tiros a 12,0 km/h.':l.s<=780?'Passa sem folga. Tiros a '+f(Math.round((kmh+.6)*10)/10)+' km/h.':'Faltam '+(l.s-780)+' s. Tiros a '+f(Math.round((kmh+.8)*10)/10)+' km/h, subindo 0,3 por semana.')}
   $('rVerdict').textContent=t;
@@ -824,15 +833,15 @@ function renderEstudos(){
   const P=['Dez e jan: TJSP 80% · PMESP 20%','Fevereiro: TJSP 50% · PMESP 50%','Depois de 28/02: TJSP 100%'];$('ePer').textContent=P[per(hd)]+(K(monday(hd))!==K(monday(today))?' · semana de '+short(monday(hd)):'');
   const items=SEQ.map((s,i)=>({s,i})).filter(x=>x.s[1]!=='PMESP'),n=items.length,e=items.filter(x=>(st.seq[x.i]||0)>=1).length,r=items.filter(x=>(st.seq[x.i]||0)>=2).length;
   ring($('eRing'),pct(e,n),pct(e,n)+'%','estudado');
-  $('eSub').textContent=e+' de '+n+' semanas estudadas';
+  $('eSub').textContent=e+' de '+n+' temas estudados · sem prazo, no seu ritmo';
   $('eChips').innerHTML='<span class="chip"><b>'+r+'</b> revisadas</span>';
   $('eBars').innerHTML=SUBJ.map(m=>{const it=items.filter(x=>x.s[1]===m),a=it.filter(x=>(st.seq[x.i]||0)===1).length,b=it.filter(x=>(st.seq[x.i]||0)===2).length;return'<div><span>'+esc(m)+'</span><span class="t"><i style="width:'+pct(b,it.length)+'%;background:'+MCOL[m]+'"></i><i style="width:'+pct(a,it.length)+'%;background:'+MCOL[m]+';opacity:.4"></i></span><span>'+(a+b)+'/'+it.length+'</span></div>'}).join('');
   const mon=monday(hd);
   $('eNights').innerHTML=[0,1,2,3,4].map(i=>{const d=add(mon,i);return'<div class="'+(K(d)===K(hd)?'t':'')+'"><b>'+['Seg','Ter','Qua','Qui','Sex'][i]+'</b><span>'+esc(night(d))+'</span></div>'}).join('');
   $('eSat').textContent='Sábado '+short(add(mon,5))+': '+satSim(add(mon,5))+'.';
-  const cw=seqFor(hd)||(hd<S?{i:0}:null);
+  const cw=curTopic();
   const groups=[];SEQ.forEach((s,i)=>{if(s[1]==='PMESP')return;let g=groups.find(g=>g.m===s[1]);if(!g)groups.push(g={m:s[1],it:[]});g.it.push(i)});
-  $('eSeq').innerHTML=groups.map(g=>{const dn=g.it.filter(i=>(st.seq[i]||0)>=1).length,open=cw&&g.it.includes(cw.i);return'<details'+(open?' open':'')+'><summary><span class="dot" style="background:'+MCOL[g.m]+'"></span><span class="grow">'+esc(g.m)+'</span><span class="cnt">'+dn+'/'+g.it.length+'</span></summary>'+g.it.map(i=>{const s=SEQ[i],v=st.seq[i]||0,c=cw&&cw.i===i;return'<div class="wk'+(c?' cur':'')+'"><p><small>Semana '+(i+1)+' · '+esc(short(parse(s[0])))+(c?' · agora':'')+'</small>'+esc(s[2])+'</p><button class="st" data-seq="'+i+'" data-s="'+v+'">'+['A estudar','Estudada','Revisada'][v]+'</button></div>'}).join('')+'</details>'}).join('');
+  $('eSeq').innerHTML=groups.map(g=>{const dn=g.it.filter(i=>(st.seq[i]||0)>=1).length,open=cw&&g.it.includes(cw.i);return'<details'+(open?' open':'')+'><summary><span class="dot" style="background:'+MCOL[g.m]+'"></span><span class="grow">'+esc(g.m)+'</span><span class="cnt">'+dn+'/'+g.it.length+'</span></summary>'+g.it.map(i=>{const s=SEQ[i],v=st.seq[i]||0,c=cw&&cw.i===i;const ns=sessions(i);return'<div class="wk'+(c?' cur':'')+'"><p><small>Tema '+(QI.indexOf(i)+1)+(c?' · agora':'')+(ns?' · '+ns+(ns>1?' sessões':' sessão'):'')+'</small>'+esc(s[2])+'</p><button class="st" data-seq="'+i+'" data-s="'+v+'">'+['A estudar','Estudado','Revisado'][v]+'</button></div>'}).join('')+'</details>'}).join('');
   /* livro e auvp */
   const bk=st.book;$('bkT').value=bk.t||'';$('bkN').value=bk.n||'';$('bkC').value=bk.c||'';renderBook();
   $('avT').value=st.auvp.t||'';$('avD').value=st.auvp.d||'';renderAuvp();
@@ -899,6 +908,7 @@ window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tick]');if(t){tick(t.dataset.tick);return}
+  const fin=e.target.closest('[data-finish]');if(fin){const i=+fin.dataset.finish;st.seq[i]=1;const r=dayRec(hd);if(r.done.e1)r.topic=i;save();const nx=curTopic();renderHoje();renderEstudos();refreshDet();toast(nx?'Próximo: '+nx.s[1]:'Edital completo!');return}
   const sq=e.target.closest('[data-seq]');if(sq){const i=+sq.dataset.seq;st.seq[i]=((st.seq[i]||0)+1)%3;save();renderEstudos();refreshDet();return}
   const dc=e.target.closest('[data-d]');if(dc){hd=wsel=parse(dc.dataset.d);$('backToday').hidden=K(hd)===K(today);$('backToday').querySelector('span').textContent=short(hd);$('wStrip').querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',String(x===dc)));renderWDetail();return}
   const gw=e.target.closest('[data-goweek]');if(gw){hd=add(parse(gw.dataset.goweek),-6);route();window.scrollTo(0,0);return}
@@ -923,7 +933,7 @@ $('lgAdd').addEventListener('click',()=>{const f=parseInt($('lgF').value,10),a=p
 $('lgAuvp').addEventListener('click',()=>{const r=dayRec(hd);r.au=(r.au||0)+1;st.auvp.d=(+st.auvp.d||0)+1;save();renderLogList();renderHoje();toast('+1 aula da AUVP')});
 $('wPrev').addEventListener('click',()=>{hd=add(hd,-7);route()});
 $('wNext').addEventListener('click',()=>{hd=add(hd,7);route()});
-$('tafSave').addEventListener('click',()=>{const v=$('tafIn').value,d=parse(v);if(v&&(!d||d<F3)){$('tafErr').textContent='Escolha uma data a partir de março de 2027.';return}$('tafErr').textContent='';st.taf=v||'';save();renderTreino();toast(v?'TAF salvo: polimento ajustado':'Data removida')});
+$('tafSave').addEventListener('click',()=>{const v=$('tafIn').value,d=parse(v);if(v&&(!d||d<F3)){$('tafErr').textContent='Escolha uma data a partir de 22/03/2027.';return}$('tafErr').textContent='';st.taf=v||'';save();renderTreino();toast(v?'TAF salvo: polimento ajustado':'Data removida')});
 $('abSave').addEventListener('click',()=>{const v=parseInt($('abIn').value,10);if(!(v>=0&&v<=120)){$('abErr').textContent='Digite as repetições em 1 minuto.';return}$('abErr').textContent='';st.ab.push({d:K(today),v});st._lt='ab';save();$('abIn').value='';renderTreino();toast(v>=36?'Acima do mínimo!':'Faltam '+(36-v)+' para o mínimo')});
 $('rSave').addEventListener('click',()=>{const m=parseInt($('rmIn').value,10),s=parseInt($('rsIn').value,10);if(!(m>=5&&m<=30)||!(s>=0&&s<=59)){$('rErr').textContent='Digite minutos e segundos, por exemplo 13 e 20.';return}$('rErr').textContent='';st.run.push({d:K(today),s:m*60+s});st._lt='run';save();$('rmIn').value='';$('rsIn').value='';renderTreino()});
 $('testsUndo').addEventListener('click',()=>{const a=st.ab.at(-1),r=st.run.at(-1);if(!a&&!r)return;if(st._lt==='run'&&r)st.run.pop();else if(a)st.ab.pop();else st.run.pop();st._lt='';save();renderTreino();toast('Resultado apagado')});

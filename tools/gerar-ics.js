@@ -6,7 +6,7 @@ const path=require('path'),fs=require('fs');
   const b=await chromium.launch();const p=await b.newPage();
   await p.goto('file://'+path.resolve(__dirname,'../v2/index.html'));
   const ev=await p.evaluate(()=>{
-    const R=window.__rotina,out=[];
+    const R=window.__rotina,out=[];R.generic(true);
     let d=new Date(2026,11,7);const end=new Date(2027,5,30);
     while(d<=end){
       const bl=R.blocks(d),tr=R.day(d);
